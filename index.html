@@ -283,6 +283,9 @@ body.auth-mode main{padding:0 14px 36px}
 .auth-card .field input[type=text],.auth-card .field input[type=password]{min-height:54px;font-size:16px;border-radius:14px;padding:12px 14px}
 .auth-btn{width:100%;min-height:54px;font-size:17px;border-radius:14px;margin-top:2px;letter-spacing:2px}
 .auth-note{margin-top:15px;font-size:12.5px;color:var(--faint);line-height:1.7;text-align:center}
+.auth-remember{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin:4px 0 8px;cursor:pointer}
+.auth-remember input{width:18px;height:18px;flex:none;accent-color:var(--accent);cursor:pointer}
+.auth-notice{margin:0 0 12px;font-size:13px;color:var(--red);line-height:1.6;text-align:center}
 
 /* ===== 训练引导模式：大字大按钮，跟随新视觉 ===== */
 #workoutOverlay{position:fixed;inset:0;z-index:100;background:var(--ink-deep);color:var(--dark-ink);display:flex;flex-direction:column;padding:24px 18px;overflow-y:auto}
@@ -1447,7 +1450,7 @@ function render() {
   document.querySelectorAll("#tabBar button").forEach(b => b.classList.toggle("active", b.dataset.tab === hiTab));
   document.body.classList.toggle("auth-mode", !!(CONFIGURED && !S.user));
   if (!CONFIGURED) { app.innerHTML = configBanner() + ((S.profile && !S.showQ) ? planView() : questionnaireView()); restoreView(sy, fid, fval, fsel); return; }
-  if (!S.user) { app.innerHTML = authView(); restoreView(sy, fid, fval, fsel); return; }
+  if (!S.user) { app.innerHTML = AUTH_BOOT ? splashView() : authView(); restoreView(sy, fid, fval, fsel); return; }
   if (!S.profile || S.showQ) { app.innerHTML = questionnaireView(); restoreView(sy, fid, fval, fsel); return; }
   if (S.tab === "settings" || S.tab === "record") S.tab = "plan"; // 旧页签已合并进「训练」
   const views = { plan: planView, library: libraryView, diet: dietView, data: dataView, friends: friendsView, method: methodView };
@@ -1466,10 +1469,12 @@ function authView() {
   <div class="auth-hero"><div class="auth-logo">训<span>营</span></div>
   <p class="auth-sub">少练几组，多练几天<br>把一周的训练量切开，排好你的每一课</p></div>
   <div class="card auth-card">
-  <div class="field"><label>名字</label><input type="text" id="auName" maxlength="12" placeholder="给自己起个名字" autocomplete="username"></div>
+  <div class="field"><label>名字</label><input type="text" id="auName" maxlength="12" placeholder="给自己起个名字" autocomplete="username" value="${esc(lastUsedName())}"></div>
   <div class="field"><label>密码</label><input type="password" id="auPass" placeholder="至少 6 位" autocomplete="current-password" onkeydown="if(event.key==='Enter')doEnter()"></div>
+  ${AUTH_NOTICE ? `<p class="auth-notice">${esc(AUTH_NOTICE)}</p>` : ""}
+  <label class="auth-remember"><input type="checkbox" id="auRemember" checked><span>记住密码，下次自动进入</span></label>
   <button class="btn auth-btn" id="auEnter" onclick="doEnter()">进入</button>
-  <p class="auth-note">不用单独注册：第一次用这个名字进来会自动建号<br>之后用同样的名字 + 密码就能直接进入<br>每个人的问卷、计划和记录互相独立、互不可见</p></div></div>`;
+  <p class="auth-note">不用单独注册：第一次用这个名字进来会自动建号<br>之后用同样的名字 + 密码就能直接进入<br>勾选「记住密码」后，密码只保存在这台手机上，方便下次自动进入，公共设备别勾<br>每个人的问卷、计划和记录互相独立、互不可见</p></div></div>`;
 }
 function renderAuthArea() {
   const el = document.getElementById("authArea");
@@ -2462,16 +2467,53 @@ function quitWorkout() {
   render();
 }
 
+/* ================= 本设备记住登录（只存这台设备，不进账号云端数据） =================
+   AUTH_BOOT：第一次 onAuthStateChanged 回来之前为 true，这段时间只显示过场，
+   不先露登录表单免得用户以为被登出了。凭据用独立 key 存本机 localStorage，
+   不混进按 uid 分的账号缓存（lsKeyFor）。 */
+const LAST_NAME_KEY = "capPlannerLastNameV1";
+const DEVICE_CREDS_KEY = "capPlannerDeviceCredsV1";
+let AUTH_BOOT = true;
+let AUTH_NOTICE = ""; // 自动进入失败后，显示在登录表单里的一句小字提示
+let AUTO_LOGIN_TRIED = false;
+function lastUsedName() { try { return localStorage.getItem(LAST_NAME_KEY) || ""; } catch (e) { return ""; } }
+function saveLastName(n) { try { if (n) localStorage.setItem(LAST_NAME_KEY, n); } catch (e) {} }
+function loadDeviceCreds() { try { const c = JSON.parse(localStorage.getItem(DEVICE_CREDS_KEY) || "null"); return (c && c.name && c.pass) ? c : null; } catch (e) { return null; } }
+function saveDeviceCreds(name, pass) { try { localStorage.setItem(DEVICE_CREDS_KEY, JSON.stringify({ name, pass })); } catch (e) {} }
+function clearDeviceCreds() { try { localStorage.removeItem(DEVICE_CREDS_KEY); } catch (e) {} }
+/* 显式把会话持久化设为 LOCAL（本机长期保留）；失败也不阻断登录 */
+async function setPersistenceSafe() { try { await FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {} }
+function splashView() {
+  return `<div class="auth-wrap"><div class="auth-hero" style="padding-top:120px"><div class="auth-logo">训<span>营</span></div><p class="auth-sub">正在进入…</p></div></div>`;
+}
+/* 无 Firebase 会话时的第一次落点：本机存过凭据就静默走一遍登录；
+   没有凭据、或凭据进不去了（比如改过密码），就落到登录表单（失败时清凭据并留一句提示）。 */
+async function maybeAutoLogin() {
+  const c = loadDeviceCreds();
+  if (!c || !FB.auth) { AUTH_BOOT = false; renderAuthArea(); render(); return; }
+  try {
+    await setPersistenceSafe();
+    await FB.auth.signInWithEmailAndPassword(nameToEmail(c.name), c.pass);
+    /* 成功后 onAuthStateChanged 会带着 user 再来一次，接管后续 */
+  } catch (e) {
+    clearDeviceCreds();
+    AUTH_NOTICE = "之前记住的密码进不去了（可能改过密码），重新输一次密码吧";
+    AUTH_BOOT = false;
+    renderAuthArea(); render();
+  }
+}
+
 /* ================= Firebase 层 ================= */
 let FB = { app: null, auth: null, db: null };
 function fbInit() {
-  if (!CONFIGURED || typeof firebase === "undefined") return;
+  if (!CONFIGURED || typeof firebase === "undefined") { AUTH_BOOT = false; return; }
   try {
     FB.app = firebase.initializeApp(firebaseConfig);
     FB.auth = firebase.auth();
     FB.db = firebase.database();
     FB.auth.onAuthStateChanged(async user => {
       if (user) {
+        AUTH_BOOT = false;
         if (!S.user || S.user.uid !== user.uid) { resetAccountState(); loadLocalFor(user.uid); } // 换账号先清干净，再读这个账号自己的缓存
         S.user = { uid: user.uid, email: user.email, nickname: emailToName(user.email) || "", friendCode: "" };
         await loadUserData(user.uid);
@@ -2482,10 +2524,17 @@ function fbInit() {
       } else {
         if (S.user) resetAccountState();
         S.user = null;
+        if (AUTH_BOOT && !AUTO_LOGIN_TRIED) { // 第一次确认无会话：先过场，有本机凭据就静默进入
+          AUTO_LOGIN_TRIED = true;
+          renderAuthArea(); render();
+          maybeAutoLogin();
+          return;
+        }
+        AUTH_BOOT = false;
       }
       renderAuthArea(); render();
     });
-  } catch (e) { console.error("Firebase 初始化失败", e); }
+  } catch (e) { AUTH_BOOT = false; console.error("Firebase 初始化失败", e); }
 }
 /* 建号自愈：确保 profiles（昵称+好友码）与 friendCodes 索引存在，顶栏和好友页第一次打开就完整 */
 async function healProfile(user) {
@@ -2553,12 +2602,18 @@ async function doEnter() {
   if (!name) { alert("先填个名字"); nameEl.focus(); return; }
   if (pass.length < 6) { alert("密码至少 6 位"); passEl.focus(); return; }
   if (!FB.auth) { alert("还没连上服务器，检查一下网络再试"); return; }
+  AUTH_NOTICE = "";
+  const rememberEl = document.getElementById("auRemember");
+  const remember = !rememberEl || rememberEl.checked; // 勾上才把凭据存本机；没勾就清掉旧的
   const email = nameToEmail(name);
   const btn = document.getElementById("auEnter");
   btn.disabled = true; btn.textContent = "进入中…";
   const resetBtn = () => { btn.disabled = false; btn.textContent = "进入"; };
+  const onOk = () => { saveLastName(name); if (remember) saveDeviceCreds(name, pass); else clearDeviceCreds(); };
+  await setPersistenceSafe();
   try {
     await FB.auth.signInWithEmailAndPassword(email, pass);
+    onOk();
     return; /* 登录成功，onAuthStateChanged 接管后续 */
   } catch (e) {
     const c = (e && e.code) || "";
@@ -2573,13 +2628,14 @@ async function doEnter() {
     await FB.db.ref("users/" + uid + "/profile").set({ email, nickname: name });
     await FB.db.ref("profiles/" + uid).set({ nickname: name, friendCode: code, weekDays: 0, lastDate: "", training: false, since: 0 });
     await FB.db.ref("friendCodes/" + code).set(uid);
+    onOk();
   } catch (e2) {
     resetBtn();
     if ((e2 && e2.code) === "auth/email-already-in-use") alert("这个名字已被使用，换个名字或输入正确密码");
     else alert("进入失败：" + authErrText(e2));
   }
 }
-function doLogout() { setPresence(false); if (FB.auth) FB.auth.signOut(); S.user = null; resetAccountState(); renderAuthArea(); render(); }
+function doLogout() { clearDeviceCreds(); AUTO_LOGIN_TRIED = true; setPresence(false); if (FB.auth) FB.auth.signOut(); S.user = null; resetAccountState(); renderAuthArea(); render(); }
 
 /* 应用内修改密码：先用旧密码重新验证身份（reauthenticate），再 updatePassword。
    只改登录凭据，users/<uid> 下的数据一个字都不动。 */
@@ -2602,6 +2658,7 @@ async function doChangePassword() {
     const cred = firebase.auth.EmailAuthProvider.credential(user.email, oldP);
     await user.reauthenticateWithCredential(cred);
     await user.updatePassword(newP);
+    const dc = loadDeviceCreds(); if (dc) saveDeviceCreds(dc.name, newP); // 本机记着密码的话同步换成新密码，下次还能自动进入
     oldEl.value = newEl.value = new2El.value = "";
     say("✅ 密码已修改，下次用新密码进入", true);
   } catch (e) {
@@ -2836,6 +2893,7 @@ syncThemeFromSettings();
 renderAuthArea();
 render();
 fbInit();
+setTimeout(() => { if (AUTH_BOOT) { AUTH_BOOT = false; renderAuthArea(); render(); } }, 8000); // auth 回调迟迟不来时别永远停在过场
 </script>
 </body>
 </html>
