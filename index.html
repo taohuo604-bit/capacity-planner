@@ -499,8 +499,53 @@ const TIPS = [
   { t: "心肺是恢复的底盘", b: "每周 1–2 次低强度有氧能提升心肺和血液循环，组间恢复更快，大重量训练日也不容易喘。", s: "小知识" },
   { t: "肌肉可以分段练", b: "同一块肌肉的不同区域可以用不同动作侧重刺激，一次练一小段、多次覆盖全段，也是离散的思路。", s: "杜+熊" },
   { t: "掉肌肉其实是掉训练", b: "停练后围度下降，多半是糖原和水分流失加上训练状态丢失，恢复规律训练很快就回来，不必焦虑。", s: "杜+熊" },
-  { t: "训练频率因人而异", b: "能恢复过来的最高频率才是你的最优频率。记录每次训练的状态和酸痛程度，两周就能摸出自己的节奏。", s: "小知识" }
+  { t: "训练频率因人而异", b: "能恢复过来的最高频率才是你的最优频率。记录每次训练的状态和酸痛程度，两周就能摸出自己的节奏。", s: "小知识" },
+  { t: "组间休息别太短", b: "大重量复合动作休息不足，下一组次数会明显掉。复合动作休 90–120 秒、孤立动作 60–90 秒，张力质量比赶时间重要。", s: "小知识", c: "训练原理" },
+  { t: "留一两手余地", b: "多数工作组停在还剩 1–3 次余力（RPE 8–9）时，刺激和力竭组接近，疲劳却小得多，特别适合高频训练。", s: "小知识", c: "训练原理" },
+  { t: "离心阶段别放掉", b: "下放阶段控制 2 秒左右，肌肉在拉长中承受张力的时间更长，这也是拉长位增肌效率高的原因之一。", s: "舜", c: "训练原理" },
+  { t: "平台期先查恢复", b: "重量两三周不动，先别急着加量：多半是睡眠、热量或周容量排太满。先把恢复补上，平台常常自己就过了。", s: "小知识", c: "训练原理" },
+  { t: "新手别抄老手计划", b: "训练年限不足一年时，身体对很小的量就有反应，每日 18 组上下足够；抄高阶的周容量只会恢复不过来。", s: "小知识", c: "训练原理" },
+  { t: "超级组省时间", b: "拮抗肌群配对做超级组（如弯举+下压），一组的时间练两个部位，总时长省三成，泵感还更强。", s: "小知识", c: "训练原理" },
+  { t: "围度进展慢于力量", b: "肌肉合成速度有限，自然训练者每月长 0.5–1 kg 瘦体重已属顺利。用月为单位看围度和体重趋势，别按天焦虑。", s: "小知识", c: "训练原理" },
+  { t: "午睡别超过半小时", b: "20–30 分钟的午睡能提神又不进入深睡；睡太久醒来反而昏沉，还可能挤掉晚上的困意。", s: "小知识", c: "恢复与睡眠" },
+  { t: "睡前一小时放下手机", b: "屏幕光和信息流都会推迟入睡。睡前一小时把手机放远，入睡速度和深睡比例都会改善。", s: "小知识", c: "恢复与睡眠" },
+  { t: "休息日不是躺平日", b: "休息日保持日常步数和轻度活动，血液循环反而帮助清除代谢废物、缓解酸痛，比整天躺着恢复更快。", s: "小知识", c: "恢复与睡眠" },
+  { t: "酸痛不等于练到位", b: "延迟性酸痛主要来自不熟悉的离心刺激，和增肌效果关系不大；不酸也不代表白练，别用酸痛给自己打分。", s: "小知识", c: "恢复与睡眠" },
+  { t: "泡沫轴和拉伸的定位", b: "泡沫轴、静态拉伸能短期改善活动度和酸痛感，但替代不了睡眠和营养。放在训练后或休息日做即可，别占正课时间。", s: "小知识", c: "恢复与睡眠" },
+  { t: "练前一餐怎么吃", b: "训练前 1–2 小时吃一顿以碳水为主、适量蛋白、少油少纤维的饭，给糖原留足时间；临练前半小时就只吃根香蕉这类快碳。", s: "小知识", c: "营养饮食" },
+  { t: "练后不用抢 30 分钟窗口", b: "所谓练后黄金窗口没那么玄：只要全天蛋白和热量到位，练后正常吃一顿正餐就来得及，不必掐表灌粉。", s: "小知识", c: "营养饮食" },
+  { t: "减脂期蛋白要更高", b: "热量缺口下身体更容易分解肌肉，减脂期蛋白质提到 2.2 g/kg 左右、保住力量训练，掉的才主要是脂肪。", s: "小知识", c: "营养饮食" },
+  { t: "脂肪别吃太低", b: "脂肪参与激素合成，长期低于 0.5 g/kg 体重，睾酮和状态都会受影响。减脂先砍碳水和油的量，别把脂肪砍到见底。", s: "小知识", c: "营养饮食" },
+  { t: "膳食纤维别忽略", b: "每天 25–30 g 纤维（蔬菜、粗粮、豆类）能稳住血糖和饱腹感，减脂期不饿肚子全靠它。", s: "小知识", c: "营养饮食" },
+  { t: "出汗多要补电解质", b: "大汗后只喝白水可能越喝越没劲，汗里丢的是钠和钾。一场大汗训练后，正常吃饭加点盐分或喝瓶电解质饮料就够。", s: "小知识", c: "营养饮食" },
+  { t: "外食先估蛋白", b: "在外面吃饭很难精确，先保证每餐有一掌心的肉蛋奶，剩下的热量误差大多出在油上——点菜时说一句少油，能省下 100–200 kcal。", s: "小知识", c: "营养饮食" },
+  { t: "踝背屈决定深蹲深度", b: "脚踝勾不到位，蹲下去就得靠弯腰代偿。靠墙测踝：脚尖离墙一拳、膝盖能碰墙不抬脚跟，基本够用。", s: "小知识", c: "关节与活动度" },
+  { t: "胸椎僵硬毁肩膀", b: "推举时肩不舒服，先查胸椎能不能伸展。胸椎打开，肩的活动空间自然变大，很多肩峰撞击是胸椎背的锅。", s: "小知识", c: "关节与活动度" },
+  { t: "髋铰链是硬拉的地基", b: "硬拉先学髋部折叠：臀往后送、背保持平直，而不是蹲下去捡。铰链模式对了，腰的压力会小很多。", s: "小知识", c: "关节与活动度" },
+  { t: "肩外旋值得单独练", b: "面拉、弹力带外旋这类小动作维护肩袖健康，是卧推推举的保险。每周两次、轻重量高次数即可。", s: "小知识", c: "关节与活动度" },
+  { t: "久坐会让臀失忆", b: "久坐后臀大肌被抑制，深蹲硬拉时腰和腿后侧代偿。练臀日前用臀桥、蚌式先把臀唤醒，发力感会完全不同。", s: "小知识", c: "体态与身体功能" },
+  { t: "圆肩先练背再拉胸", b: "圆肩驼背多半是上背太弱、胸太紧。划船和面拉把背练强，配合开胸拉伸，体态是练出来的不是掰出来的。", s: "小知识", c: "体态与身体功能" },
+  { t: "骨盆前倾别慌", b: "轻度骨盆前倾是常见体态，多数人没有症状。真要调整，练腹和臀、拉伸髋屈肌即可，不必把它当成病。", s: "小知识", c: "体态与身体功能" },
+  { t: "核心练的是抗动", b: "核心的主要工作是抵抗伸展和旋转（平板、死虫、Pallof 推），而不是反复卷腹。抗动练好，深蹲硬拉都受益。", s: "小知识", c: "体态与身体功能" },
+  { t: "二区有氧打底", b: "能边运动边完整说话的强度就是二区（心率约最大心率的 60–70%）。每周 2–3 次、每次 30 分钟，心肺底盘明显变厚。", s: "小知识", c: "心肺健康" },
+  { t: "最大摄氧量是长寿指标", b: "VO2max 和全因死亡率强相关，而且完全可练：规律有氧几个月就能提升一截。力量之外，别把心肺落下。", s: "小知识", c: "心肺健康" },
+  { t: "晨起静息心率看恢复", b: "起床先量一分钟心跳：比平时高 5 次以上，说明恢复欠账，今天的训练量自觉打个八折。", s: "小知识", c: "心肺健康" },
+  { t: "肌酸是最值的补剂", b: "一水肌酸是研究最充分的补剂之一：每天 3–5 g、任意时间、不用冲击期，帮你多挤出一两次重复。", s: "小知识", c: "补剂常识" },
+  { t: "咖啡因的用法", b: "训练前 45 分钟摄入约 3 mg/kg 咖啡因能提升表现，但下午晚些时候喝会影响睡眠，天天用还会耐受。", s: "小知识", c: "补剂常识" },
+  { t: "蛋白粉只是方便食品", b: "乳清蛋白的价值就是方便和性价比，成分上和鸡胸牛奶没有本质区别。饭能吃够蛋白的人，不喝粉一样长肌肉。", s: "小知识", c: "补剂常识" },
+  { t: "鱼油和维 D 按需补", b: "深海鱼吃得少可以补鱼油；冬天日照不足、很少户外的人容易缺维 D。这两样先看饮食和日照，缺什么补什么。", s: "小知识", c: "补剂常识" },
+  { t: "燃脂补剂多是智商税", b: "左旋肉碱、各种燃脂丸的实际效果微乎其微。真正决定减脂的是热量缺口、蛋白和睡眠，钱花在食材上更值。", s: "小知识", c: "补剂常识" },
+  { t: "出汗多不等于燃脂多", b: "汗是散热不是脂肪，桑拿和暴汗服减掉的都是水，喝回来就恢复。脂肪是呼出二氧化碳排走的，和汗量无关。", s: "小知识", c: "误区澄清" },
+  { t: "没有局部减脂", b: "练腹肌不会单独瘦肚子，脂肪按全身比例减少。想瘦某个部位，只能整体减脂加练那块肌肉让它更紧致。", s: "小知识", c: "误区澄清" },
+  { t: "肌肉不会变成脂肪", b: "肌肉和脂肪是两种组织，不会互相转化。停练后看着胖了，是肌肉萎缩加活动量下降、吃得没减的共同结果。", s: "小知识", c: "误区澄清" },
+  { t: "空腹有氧没有魔法", b: "空腹时脂肪氧化比例高一点，但全天总账和餐后有氧没区别。哪个时间能坚持、练完不暴食，就选哪个。", s: "小知识", c: "误区澄清" },
+  { t: "增肌期长点脂肪很正常", b: "热量盈余下长一点脂肪是生理常态，别因为腹肌变模糊就慌着减脂，来回横跳最耽误增肌（博主观点，盈余幅度仍要控制）。", s: "杜+熊", c: "营养饮食" },
+  { t: "先分清主次肌群", b: "每个动作想清楚主练哪块、辅练哪块，负荷和注意力先给主肌群；什么都想练到，最后一块都没练透。", s: "舜", c: "训练原理" }
 ];
+const TIP_CATS = ["训练原理", "恢复与睡眠", "营养饮食", "关节与活动度", "体态与身体功能", "心肺健康", "补剂常识", "误区澄清"];
+const TIPCAT_OLD = { "少练几组，多练几天": "训练原理", "偷恢复额度": "训练原理", "正弦波进阶": "训练原理", "不练到绝对力竭": "训练原理", "有感觉不等于练到位": "误区澄清", "最好的热身是动作本身": "训练原理", "减脂期有氧怎么做": "心肺健康", "拉伸位行程": "训练原理", "拉长位训练的研究结论": "训练原理", "渐进超负荷是被动的": "训练原理", "动作质量也是进步": "训练原理", "弱侧要多做，不是少做": "体态与身体功能", "绳索器械的优势": "训练原理", "先减无可减，再谈质感": "误区澄清", "蛋白质吃够没": "营养饮食", "睡眠是最强的恢复剂": "恢复与睡眠", "碳水是训练的燃料": "营养饮食", "关节活动度先行": "关节与活动度", "体态问题看框架": "体态与身体功能", "心肺是恢复的底盘": "心肺健康", "肌肉可以分段练": "训练原理", "掉肌肉其实是掉训练": "误区澄清", "训练频率因人而异": "恢复与睡眠" };
+function tipCatOf(t) { return t.c || TIPCAT_OLD[t.t] || "训练原理"; }
+function tipSetCat(c) { S.tipCat = c; render(); }
 
 /* ================= 状态 ================= */
 const LS_KEY = "capPlannerLocalV1";
@@ -525,7 +570,13 @@ let S = {
   openDay: -1,             // 训练页展开的日卡下标（-1=用默认「下一次训练」）
   openEx: null,            // 训练页展开的动作明细键 "di|动作名"
   settingsOpen: false,     // 训练页底部「计划设置」折叠区
-  showQ: false             // 问卷打开中（点选项只更新选中态，不跳页）
+  showQ: false,            // 问卷打开中（点选项只更新选中态，不跳页）
+  mealLogs: {},            // "YYYY-MM-DD" -> {meals:{早餐:[{name,g,kcal,p,c,f}],...}, photos:{早餐:dataURL,...}}
+  mealDate: null,          // 饮食页正在看的日期（null=今天）
+  mealQuery: "",           // 食物搜索词
+  mealPick: null,          // 选中的待添加食物 {i, grams, meal}
+  guideOpen: false,        // 饮食页「怎么吃」指南展开
+  tipCat: "全部"           // 方法页小知识分类筛选
 };
 function defaultSettings() {
   const st = { weights: {}, levels: {}, goals: {}, enabled: {}, imbalance: {}, split: {}, privacy: { freq: true, training: true, lastDate: true } };
@@ -544,18 +595,18 @@ function normalizeSettings() { // 老数据补齐新字段
 }
 function lsKeyFor(uid) { return LS_KEY + "_" + (uid || "guest"); }
 function saveLocal() {
-  try { localStorage.setItem(lsKeyFor(S.user && S.user.uid), JSON.stringify({ profile: S.profile, settings: S.settings, exWeights: S.exWeights, logs: S.logs, cardioLogs: S.cardioLogs, weightLogs: S.weightLogs, sleepLogs: S.sleepLogs, cycleWeek: S.cycleWeek, chatRead: S.chatRead })); } catch (e) {}
+  try { localStorage.setItem(lsKeyFor(S.user && S.user.uid), JSON.stringify({ profile: S.profile, settings: S.settings, exWeights: S.exWeights, logs: S.logs, cardioLogs: S.cardioLogs, weightLogs: S.weightLogs, sleepLogs: S.sleepLogs, cycleWeek: S.cycleWeek, chatRead: S.chatRead, mealLogs: S.mealLogs })); } catch (e) {}
 }
 function loadLocalFor(uid) {
   try {
     const d = JSON.parse(localStorage.getItem(lsKeyFor(uid)) || "null");
-    if (d) { S.profile = d.profile || null; S.settings = d.settings || null; S.exWeights = d.exWeights || {}; S.logs = d.logs || {}; S.cardioLogs = d.cardioLogs || {}; S.weightLogs = d.weightLogs || {}; S.sleepLogs = d.sleepLogs || {}; S.cycleWeek = d.cycleWeek || 1; S.chatRead = d.chatRead || {}; normalizeSettings(); }
+    if (d) { S.profile = d.profile || null; S.settings = d.settings || null; S.exWeights = d.exWeights || {}; S.logs = d.logs || {}; S.cardioLogs = d.cardioLogs || {}; S.weightLogs = d.weightLogs || {}; S.sleepLogs = d.sleepLogs || {}; S.cycleWeek = d.cycleWeek || 1; S.chatRead = d.chatRead || {}; S.mealLogs = d.mealLogs || {}; normalizeSettings(); }
   } catch (e) {}
 }
 function loadLocal() { loadLocalFor(null); } // 兼容旧调用：未登录（本地预览）用 guest 键
 /* 切换账号时把上一个账号的界面状态彻底清掉，防止串号 */
 function resetAccountState() {
-  S.profile = null; S.settings = defaultSettings(); S.exWeights = {}; S.logs = {}; S.cardioLogs = {}; S.weightLogs = {}; S.sleepLogs = {};
+  S.profile = null; S.settings = defaultSettings(); S.exWeights = {}; S.logs = {}; S.cardioLogs = {}; S.weightLogs = {}; S.sleepLogs = {}; S.mealLogs = {}; S.mealDate = null; S.mealQuery = ""; S.mealPick = null; S.guideOpen = false;
   S.cycleWeek = 1; S.friends = {}; S.friendPublic = {}; S.chatMsgs = {}; S.chatRead = {}; S.chatWith = null; S.swaps = {};
   S.openDay = -1; S.openEx = null; S.settingsOpen = false; S.planCache = null; REC = null; Q = null; S.libQuery = "";
   if (typeof friendsSubUid !== "undefined") friendsSubUid = null;
@@ -1207,32 +1258,160 @@ function libSet(f) { S.libFilter = f; render(); }
 function libSearch(v) { S.libQuery = v; render(); }
 function libToggle(n) { S.libOpen = S.libOpen === n ? null : n; render(); }
 
+/* ================= 食物库（每 100g，通行营养成分表数值，均为估算） ================= */
+/* [名称, 分类, 热量kcal, 蛋白质g, 碳水g, 脂肪g] */
+const FOODS = [
+  ["白米饭（熟）", "主食", 116, 2.6, 25.9, 0.3], ["糙米饭（熟）", "主食", 112, 2.7, 22.9, 0.9], ["馒头", "主食", 223, 7.0, 47.0, 1.1], ["面条（熟）", "主食", 110, 3.6, 24.2, 0.2], ["燕麦片", "主食", 377, 13.5, 66.9, 6.5], ["红薯", "主食", 99, 1.1, 24.0, 0.2], ["土豆", "主食", 77, 2.0, 17.2, 0.2], ["玉米（鲜）", "主食", 112, 4.0, 22.8, 1.2], ["全麦面包", "主食", 246, 8.5, 43.0, 3.5], ["小米粥", "主食", 46, 1.4, 8.4, 0.7], ["包子（猪肉）", "主食", 227, 7.7, 31.5, 7.6], ["饺子（猪肉白菜）", "主食", 218, 8.0, 26.0, 9.0], ["白米粥", "主食", 46, 1.1, 9.9, 0.3],
+  ["鸡胸肉", "肉蛋奶", 133, 19.4, 1.3, 5.0], ["鸡腿肉", "肉蛋奶", 181, 16.0, 0.0, 13.0], ["鸡蛋", "肉蛋奶", 144, 13.3, 2.8, 8.8], ["蛋清", "肉蛋奶", 60, 11.6, 3.1, 0.1], ["牛里脊", "肉蛋奶", 107, 22.2, 0.4, 0.9], ["牛肉（肥瘦）", "肉蛋奶", 250, 17.0, 0.0, 20.0], ["猪瘦肉", "肉蛋奶", 143, 20.3, 1.5, 6.2], ["猪五花", "肉蛋奶", 518, 7.7, 0.0, 53.0], ["羊肉", "肉蛋奶", 203, 19.0, 0.0, 14.1], ["虾仁", "肉蛋奶", 93, 18.6, 2.8, 0.8], ["三文鱼", "肉蛋奶", 139, 17.2, 0.0, 7.8], ["巴沙鱼", "肉蛋奶", 82, 15.7, 0.0, 1.8], ["金枪鱼罐头（水浸）", "肉蛋奶", 132, 26.0, 0.0, 2.0], ["鳕鱼", "肉蛋奶", 88, 20.4, 0.5, 0.5], ["牛奶（全脂）", "肉蛋奶", 65, 3.3, 4.7, 3.7], ["脱脂牛奶", "肉蛋奶", 34, 3.4, 4.9, 0.1], ["酸奶（原味）", "肉蛋奶", 72, 2.5, 9.3, 2.7], ["希腊酸奶", "肉蛋奶", 97, 9.0, 3.6, 5.0], ["奶酪", "肉蛋奶", 328, 25.7, 1.3, 23.5], ["火腿肠", "肉蛋奶", 212, 14.0, 6.0, 15.0], ["培根", "肉蛋奶", 340, 13.0, 1.0, 32.0],
+  ["北豆腐", "豆制品", 116, 12.2, 2.8, 6.3], ["南豆腐", "豆制品", 57, 6.2, 1.7, 2.5], ["豆浆（无糖）", "豆制品", 31, 3.0, 1.2, 1.6], ["豆腐干", "豆制品", 140, 16.2, 4.0, 6.7], ["毛豆", "豆制品", 131, 13.1, 10.5, 5.0], ["黄豆", "豆制品", 390, 35.0, 34.2, 16.0],
+  ["西兰花", "蔬菜", 36, 4.1, 4.3, 0.6], ["菠菜", "蔬菜", 28, 2.6, 4.5, 0.3], ["生菜", "蔬菜", 16, 1.4, 2.1, 0.3], ["黄瓜", "蔬菜", 16, 0.8, 2.9, 0.2], ["番茄", "蔬菜", 20, 0.9, 4.0, 0.2], ["胡萝卜", "蔬菜", 39, 1.0, 8.8, 0.2], ["冬瓜", "蔬菜", 12, 0.4, 2.6, 0.2], ["大白菜", "蔬菜", 20, 1.5, 3.2, 0.2], ["芦笋", "蔬菜", 22, 2.2, 3.9, 0.1], ["香菇（鲜）", "蔬菜", 26, 2.2, 5.2, 0.3], ["海带", "蔬菜", 13, 1.2, 2.1, 0.1], ["青椒", "蔬菜", 25, 1.4, 5.4, 0.2], ["洋葱", "蔬菜", 39, 1.1, 9.0, 0.2], ["芹菜", "蔬菜", 20, 1.2, 3.9, 0.2],
+  ["苹果", "水果", 53, 0.4, 13.7, 0.2], ["香蕉", "水果", 93, 1.4, 22.0, 0.2], ["橙子", "水果", 48, 0.8, 11.1, 0.2], ["蓝莓", "水果", 57, 0.7, 14.5, 0.3], ["西瓜", "水果", 31, 0.6, 6.8, 0.1], ["葡萄", "水果", 44, 0.5, 10.3, 0.2], ["牛油果", "水果", 171, 2.0, 7.4, 15.3], ["梨", "水果", 51, 0.3, 13.1, 0.1], ["猕猴桃", "水果", 61, 1.6, 14.5, 0.6],
+  ["宫保鸡丁", "中餐菜品", 190, 12.0, 8.0, 12.0], ["鱼香肉丝", "中餐菜品", 210, 9.0, 12.0, 14.0], ["番茄炒蛋", "中餐菜品", 110, 5.0, 6.0, 7.0], ["青椒肉丝", "中餐菜品", 160, 10.0, 5.0, 11.0], ["麻婆豆腐", "中餐菜品", 130, 6.0, 6.0, 9.0], ["地三鲜", "中餐菜品", 150, 2.0, 14.0, 10.0], ["回锅肉", "中餐菜品", 330, 11.0, 6.0, 29.0], ["红烧肉", "中餐菜品", 480, 10.0, 8.0, 45.0], ["白切鸡", "中餐菜品", 180, 20.0, 0.0, 11.0], ["清蒸鲈鱼", "中餐菜品", 105, 18.0, 0.0, 3.5], ["蒜蓉西兰花", "中餐菜品", 55, 3.0, 5.0, 3.0], ["凉拌黄瓜", "中餐菜品", 30, 1.0, 4.0, 1.0], ["酸辣土豆丝", "中餐菜品", 90, 2.0, 14.0, 3.0], ["番茄蛋汤", "中餐菜品", 35, 2.0, 4.0, 1.2], ["紫菜蛋花汤", "中餐菜品", 25, 1.5, 3.0, 0.8],
+  ["乳清蛋白粉", "健身", 400, 76.0, 8.0, 6.0], ["即食鸡胸肉", "健身", 120, 20.0, 2.0, 3.0], ["能量棒", "健身", 420, 10.0, 55.0, 18.0], ["奇亚籽", "健身", 486, 16.5, 42.0, 30.7], ["藜麦（熟）", "健身", 120, 4.4, 21.3, 1.9], ["蛋白棒", "健身", 380, 30.0, 38.0, 12.0], ["燕麦麸皮", "健身", 246, 17.3, 48.0, 7.0],
+  ["汉堡（牛肉堡）", "外食快餐", 250, 12.0, 30.0, 9.0], ["薯条", "外食快餐", 312, 3.4, 41.0, 15.0], ["炸鸡（带皮）", "外食快餐", 280, 18.0, 8.0, 19.0], ["披萨", "外食快餐", 266, 11.0, 33.0, 10.0], ["拉面（汤面）", "外食快餐", 80, 3.2, 13.0, 1.8], ["蛋炒饭", "外食快餐", 190, 4.5, 28.0, 6.5], ["炒面", "外食快餐", 170, 5.0, 25.0, 5.5], ["鸡肉沙拉（含酱）", "外食快餐", 120, 9.0, 5.0, 7.0], ["寿司", "外食快餐", 150, 5.0, 28.0, 2.0], ["煎饼果子", "外食快餐", 230, 6.0, 35.0, 7.0],
+  ["花生", "坚果零食", 574, 24.8, 21.7, 44.3], ["核桃", "坚果零食", 654, 15.4, 10.6, 63.0], ["杏仁", "坚果零食", 578, 21.2, 21.7, 49.4], ["腰果", "坚果零食", 559, 18.3, 30.2, 43.9], ["黄油", "坚果零食", 717, 0.9, 0.1, 81.0], ["橄榄油", "坚果零食", 884, 0.0, 0.0, 100.0], ["花生酱", "坚果零食", 594, 25.0, 20.0, 50.0], ["可乐", "坚果零食", 43, 0.0, 10.8, 0.0], ["橙汁", "坚果零食", 45, 0.7, 10.4, 0.2], ["黑咖啡", "坚果零食", 2, 0.3, 0.0, 0.0], ["啤酒", "坚果零食", 43, 0.4, 3.6, 0.0], ["薯片", "坚果零食", 548, 5.6, 53.0, 35.6], ["黑巧克力", "坚果零食", 546, 4.9, 61.0, 31.0], ["蜂蜜", "坚果零食", 304, 0.3, 82.4, 0.0], ["白糖", "坚果零食", 400, 0.0, 99.9, 0.0]
+];
+const MEAL_NAMES = ["早餐", "午餐", "晚餐", "加餐"];
+function foodByName(n) { return FOODS.find(f => f[0] === n) || null; }
+function foodCalc(f, grams) { const k = grams / 100; return { kcal: Math.round(f[2] * k), p: Math.round(f[3] * k * 10) / 10, c: Math.round(f[4] * k * 10) / 10, f: Math.round(f[5] * k * 10) / 10 }; }
+function mealDay(date) { const d = S.mealLogs[date]; if (d && d.meals) return d; return { meals: {}, photos: {} }; }
+function mealEnsure(date) { if (!S.mealLogs[date] || !S.mealLogs[date].meals) S.mealLogs[date] = { meals: {}, photos: {} }; if (!S.mealLogs[date].photos) S.mealLogs[date].photos = {}; return S.mealLogs[date]; }
+function mealTotals(date) { const day = mealDay(date); const t = { kcal: 0, p: 0, c: 0, f: 0 }; for (const m of MEAL_NAMES) for (const it of (day.meals[m] || [])) { t.kcal += it.kcal; t.p += it.p; t.c += it.c; t.f += it.f; } t.p = Math.round(t.p * 10) / 10; t.c = Math.round(t.c * 10) / 10; t.f = Math.round(t.f * 10) / 10; return t; }
+function mealDate() { return S.mealDate || todayStr(); }
+function mealSetDate(v) { if (!/^\d{4}-\d{2}-\d{2}$/.test(v || "")) { alert("日期格式不对，请用日历选择"); render(); return; } S.mealDate = v; S.mealPick = null; render(); }
+function mealShiftDate(n) { const d = new Date(mealDate() + "T12:00:00"); d.setDate(d.getDate() + n); S.mealDate = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); S.mealPick = null; render(); }
+function mealSearch(v) { S.mealQuery = v; render(); }
+function mealPickFood(i) { const f = FOODS[i]; if (!f) return; S.mealPick = { i, grams: 100, meal: "午餐" }; render(); }
+function mealPickGrams(v) { const n = parseFloat(v); S.mealPick.grams = n > 0 ? n : 100; render(); }
+function mealPickMeal(v) { S.mealPick.meal = v; render(); }
+function mealAddConfirm() {
+  const pk = S.mealPick; if (!pk) return;
+  const f = FOODS[pk.i]; const grams = pk.grams > 0 ? pk.grams : 100;
+  const day = mealEnsure(mealDate());
+  if (!day.meals[pk.meal]) day.meals[pk.meal] = [];
+  day.meals[pk.meal].push({ name: f[0], g: grams, ...foodCalc(f, grams) });
+  S.mealPick = null; persistUserData(); render();
+}
+function mealDelItem(meal, idx) { const day = mealEnsure(mealDate()); (day.meals[meal] || []).splice(idx, 1); persistUserData(); render(); }
+function mealPhoto(inp, meal) {
+  const file = inp.files && inp.files[0]; if (!file) return;
+  const url = URL.createObjectURL(file); const img = new Image();
+  img.onload = function () {
+    const sc = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    mealEnsure(mealDate()).photos[meal] = cv.toDataURL("image/jpeg", 0.8);
+    persistUserData(); render();
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); alert("这张照片读不出来，换一张试试"); };
+  img.src = url;
+}
+function mealDelPhoto(meal) { const day = mealEnsure(mealDate()); delete day.photos[meal]; persistUserData(); render(); }
+function guideToggle() { S.guideOpen = !S.guideOpen; render(); }
+
 /* ---------- 饮食 ---------- */
 function dietView() {
   const p = S.profile, d = dietCalc(p, S.dietMode);
   const meal = r => Math.round(d.kcal * r);
-  return `<div class="card"><div class="switch-row">
+  const mdate = mealDate(), isToday = mdate === todayStr();
+  const day = mealDay(mdate), tot = mealTotals(mdate);
+  const bar = (label, val, goal, unit) => { const pct = goal > 0 ? Math.min(100, Math.round(val / goal * 100)) : 0; const over = goal > 0 && val > goal; return `<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${label}</span><span>${val} / ${goal} ${unit}${over ? " · 超了" : ""}</span></div><div style="height:8px;background:#eef0f2;border-radius:4px;overflow:hidden;margin-top:3px"><div style="height:100%;width:${pct}%;background:${over ? "#d64545" : "var(--accent,#e8590c)"};border-radius:4px"></div></div></div>`; };
+  let h = `<div class="card"><div class="switch-row">
       <button class="${S.dietMode === "train" ? "on" : ""}" onclick="dietSet('train')">训练日</button>
       <button class="${S.dietMode === "rest" ? "on" : ""}" onclick="dietSet('rest')">休息日</button></div>
     <div class="big3" style="margin:0">
-      <div class="num-card"><div class="num">${d.kcal}</div><div class="lab">总热量 kcal</div></div>
+      <div class="num-card"><div class="num">${d.kcal}</div><div class="lab">目标热量 kcal</div></div>
       <div class="num-card"><div class="num">${d.protein}<small> g</small></div><div class="lab">蛋白质</div></div>
       <div class="num-card"><div class="num">${d.carbs}<small> g</small></div><div class="lab">碳水</div></div>
-    </div></div>
-    <div class="card"><h3>三大营养素</h3><table class="diet">
-      <tr><td>蛋白质（${PROTEIN_PER_KG[p.goal]} g/kg）</td><td>${d.protein} g</td></tr>
+    </div>
+    <table class="diet" style="margin-top:8px">
       <tr><td>脂肪（0.8 g/kg）</td><td>${d.fat} g</td></tr>
-      <tr><td>碳水（剩余热量）</td><td>${d.carbs} g</td></tr>
-      <tr><td>基础代谢 BMR</td><td>${bmr(p)} kcal</td></tr>
-      <tr><td>每日消耗 TDEE</td><td>${d.tdee} kcal</td></tr></table></div>
-    ${S.dietMode === "train" && d.kcal > d.tdee ? `<p class="muted" style="margin:0 2px 12px">训练日总热量 ${d.kcal} kcal，比每日消耗 TDEE ${d.tdee} kcal 高 ${d.kcal - d.tdee} kcal —— 含增肌盈余 +${d.kcal - d.tdee} kcal，这是目标系数里预留的长肉空间。</p>` : ""}
-    <div class="card"><h3>三餐分配（30% / 40% / 30%）</h3><table class="diet">
-      <tr><td>早餐</td><td>${meal(0.3)} kcal</td></tr>
-      <tr><td>${S.dietMode === "train" ? "午餐（含练前餐）" : "午餐"}</td><td>${meal(0.4)} kcal</td></tr>
-      <tr><td>${S.dietMode === "train" ? "晚餐（练后正餐）" : "晚餐"}</td><td>${meal(0.3)} kcal</td></tr></table>
-    <p class="muted" style="margin-top:8px">容量切割靠密度和糖原供能，碳水要吃够；以上均为估算值，非医疗建议。</p></div>`;
+      <tr><td>基础代谢 BMR / 每日消耗 TDEE</td><td>${bmr(p)} / ${d.tdee} kcal</td></tr>
+      <tr><td>三餐分配（30% / 40% / 30%）</td><td>${meal(0.3)} / ${meal(0.4)} / ${meal(0.3)} kcal</td></tr></table>
+    ${S.dietMode === "train" && d.kcal > d.tdee ? `<p class="muted" style="margin-top:6px">目标热量比 TDEE 高 ${d.kcal - d.tdee} kcal —— 含增肌盈余，这是目标系数里预留的长肉空间。以上均为估算，非医疗建议。</p>` : `<p class="muted" style="margin-top:6px">以上均为估算，非医疗建议。</p>`}
+    </div>`;
+  /* ---- 今日摄入 ---- */
+  h += `<div class="card"><h3>${isToday ? "今日摄入" : "摄入记录"} · ${mdate}${isToday ? "" : "（不是今天）"}</h3>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <button class="btn ghost small" onclick="mealShiftDate(-1)">← 前一天</button>
+      <input type="date" value="${mdate}" onchange="mealSetDate(this.value)" style="flex:1">
+      <button class="btn ghost small" onclick="mealShiftDate(1)">后一天 →</button>
+      ${isToday ? "" : `<button class="btn ghost small" onclick="mealSetDate('${todayStr()}')">回今天</button>`}
+    </div>
+    <div class="big3" style="margin:0"><div class="num-card"><div class="num">${tot.kcal}</div><div class="lab">已摄入 kcal（目标 ${d.kcal}）</div></div>
+    <div class="num-card"><div class="num">${Math.max(0, d.kcal - tot.kcal)}</div><div class="lab">还差 kcal</div></div>
+    <div class="num-card"><div class="num">${d.kcal ? Math.round(tot.kcal / d.kcal * 100) : 0}<small>%</small></div><div class="lab">完成度</div></div></div>
+    ${bar("蛋白质", tot.p, d.protein, "g")}${bar("碳水", tot.c, d.carbs, "g")}${bar("脂肪", tot.f, d.fat, "g")}
+    <p class="muted">热量和营养素按食物库估算，记多少算多少，不用追求一克不差。</p></div>`;
+  /* ---- 加食物 ---- */
+  const q = (S.mealQuery || "").trim();
+  const hits = q ? FOODS.map((f, i) => [f, i]).filter(([f]) => f[0].includes(q)).slice(0, 30) : [];
+  h += `<div class="card"><h3>加一道食物</h3>
+    <input type="text" placeholder="搜食物名，如 鸡胸 / 米饭 / 宫保鸡丁" value="${esc(S.mealQuery || "")}" oninput="mealSearch(this.value)" style="width:100%">
+    ${q && !hits.length ? `<p class="muted" style="margin-top:8px">食物库里没有「${esc(q)}」，换个名字试试（如「米饭」「鸡蛋」）。</p>` : ""}
+    ${hits.map(([f, i]) => `<div class="list-row"><span><b>${esc(f[0])}</b> <span class="muted">每100g ${f[2]} kcal · 蛋白 ${f[3]}g</span></span><button class="btn ghost small" onclick="mealPickFood(${i})">选它</button></div>`).join("")}
+    ${S.mealPick ? (() => { const f = FOODS[S.mealPick.i]; const g = S.mealPick.grams > 0 ? S.mealPick.grams : 100; const c = foodCalc(f, g); return `<div style="margin-top:10px;padding:10px;background:#faf7f4;border-radius:10px">
+      <p style="font-size:14px"><b>${esc(f[0])}</b>（每100g：${f[2]} kcal · 蛋白 ${f[3]}g · 碳水 ${f[4]}g · 脂肪 ${f[5]}g）</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <label style="font-size:13px">克数 <input type="number" inputmode="decimal" value="${g}" onchange="mealPickGrams(this.value)" style="width:80px"></label>
+        <label style="font-size:13px">记到 <select onchange="mealPickMeal(this.value)">${MEAL_NAMES.map(m => `<option ${S.mealPick.meal === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+        <span style="font-size:13px">≈ <b>${c.kcal} kcal</b> · 蛋白 ${c.p}g · 碳水 ${c.c}g · 脂肪 ${c.f}g</span>
+        <button class="btn" onclick="mealAddConfirm()">加入</button>
+      </div></div>`; })() : ""}
+    </div>`;
+  /* ---- 四顿明细 ---- */
+  for (const m of MEAL_NAMES) {
+    const items = day.meals[m] || [];
+    const sub = items.reduce((a, it) => a + it.kcal, 0);
+    const photo = day.photos && day.photos[m];
+    h += `<div class="card"><h3>${m}${items.length ? ` · ${sub} kcal` : ""}</h3>
+      ${items.length ? items.map((it, idx) => `<div class="list-row"><span>${esc(it.name)} ${it.g}g</span><span>${it.kcal} kcal <button class="btn ghost small" onclick="mealDelItem('${m}',${idx})">删</button></span></div>`).join("") : `<p class="muted">还没记。用上面的搜索把这顿吃的一道道加上。</p>`}
+      ${photo ? `<img src="${photo}" style="width:100%;border-radius:10px;margin-top:8px"><div style="margin-top:6px"><button class="btn ghost small" onclick="mealDelPhoto('${m}')">删除照片</button></div>` : `<label class="btn ghost small" style="display:inline-block;margin-top:8px">📷 拍/选一张这顿的照片<input type="file" accept="image/*" style="display:none" onchange="mealPhoto(this,'${m}')"></label>`}
+      </div>`;
+  }
+  h += `<p class="muted" style="margin:0 2px 12px">照片只是留档、方便日后对照，网页没有 AI 识图、不会自动认菜；热量按你在食物库里选的食物和克数计算（估算）。</p>`;
+  /* ---- 历史 ---- */
+  const past = Object.keys(S.mealLogs).filter(dt => dt !== mdate && mealTotals(dt).kcal > 0).sort().reverse().slice(0, 7);
+  if (past.length) h += `<div class="card"><h3>最近记录</h3>${past.map(dt => { const t = mealTotals(dt); return `<div class="list-row"><span><b>${dt}</b></span><span>${t.kcal} kcal · 蛋白 ${t.p}g <button class="btn ghost small" onclick="mealSetDate('${dt}')">看这天</button></span></div>`; }).join("")}</div>`;
+  /* ---- 怎么吃 ---- */
+  h += `<div class="card"><h3>${esc(p.goal)}怎么吃</h3>
+    ${S.guideOpen ? eatGuideHTML() : `<p class="muted">按你 ${p.weight} kg 的体重和「${esc(p.goal)}」目标算好的完整吃法：热量、每样吃多少克、训练前后怎么吃、示例菜单。</p><button class="btn" onclick="guideToggle()">展开看吃法</button>`}
+    </div>`;
+  return h;
 }
 function dietSet(m) { S.dietMode = m; render(); }
+
+/* ---------- 增肌/减脂怎么吃（数字都按用户本人的体重与目标算） ---------- */
+function eatGuideHTML() {
+  const p = S.profile, w = p.weight, d = dietCalc(p, "train");
+  const water = Math.round(w * 35 / 100) / 10;
+  const menuLine = (name, g) => { const f = foodByName(name); if (!f) return ""; const c = foodCalc(f, g); return `${name} ${g}g（${c.kcal} kcal）`; };
+  const head = `<p style="font-size:14px;margin-bottom:8px"><b>先定总量：</b>你的每日消耗 TDEE 约 ${d.tdee} kcal，目标热量 <b>${d.kcal} kcal</b>。三大营养素：蛋白质 <b>${d.protein} g</b>（${PROTEIN_PER_KG[p.goal]} g/kg × ${w} kg）、脂肪 <b>${d.fat} g</b>（0.8 g/kg）、碳水 <b>${d.carbs} g</b>（剩下的热量全给碳水）。饮水约 <b>${water} L/天</b>，出汗多再加。</p>`;
+  let body = "";
+  if (p.goal === "增肌") {
+    body = `<p style="font-size:14px;margin-bottom:8px"><b>吃几顿：</b>3 顿正餐 + 1 次加餐。蛋白质 ${d.protein} g 分到 4 顿、每顿 35–45 g，吸收利用更均匀；热量盈余约 ${d.kcal - d.tdee} kcal，别敞开吃，涨太快多半是脂肪。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>训练前后：</b>练前 1–2 小时吃一顿正餐（碳水为主、适量蛋白、少油）；练后正常吃晚餐即可，蛋白+碳水都补上，不用掐着 30 分钟灌粉，睡前饿可以加一杯牛奶或酸奶。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>食物选择：</b>优质蛋白——鸡胸、鸡蛋、牛奶、牛肉、虾仁、豆腐；优质碳水——米饭、燕麦、红薯、土豆、全麦面包；优质脂肪——鸡蛋黄、坚果一小把、橄榄油、深海鱼。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>外食怎么点：</b>盖饭/套餐选鸡腿饭、牛肉饭这类肉量实在的，加一份青菜；少点油炸和勾芡，说一句「少油」；饮料换无糖茶或黑咖啡，一杯可乐就是 180 kcal 的盈余白扔了。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>一日示例（约 ${d.kcal} kcal，按你的目标配的量）：</b><br>早餐：${menuLine("燕麦片", 60)}、${menuLine("牛奶（全脂）", 250)}、${menuLine("鸡蛋", 100)}<br>午餐：${menuLine("白米饭（熟）", 300)}、${menuLine("鸡胸肉", 180)}、${menuLine("蒜蓉西兰花", 200)}<br>练前加餐：${menuLine("香蕉", 120)}<br>晚餐：${menuLine("白米饭（熟）", 250)}、${menuLine("牛里脊", 150)}、${menuLine("番茄炒蛋", 200)}<br>睡前：${menuLine("希腊酸奶", 150)}</p>
+    <p style="font-size:14px"><b>常见坑：</b>①吃太脏——盈余靠油炸甜食凑，脂肪涨得比肌肉快；②蛋白够了碳水不够，训练没劲、容量上不去；③体重两周不动就猛加 500 kcal，应该每次只加 100–150 kcal 看两周。</p>`;
+  } else if (p.goal === "减脂") {
+    body = `<p style="font-size:14px;margin-bottom:8px"><b>吃几顿：</b>3 顿正餐，加餐可有可无。缺口已经定在 ${d.kcal} kcal（约 TDEE 的 85%），别再自己往下砍——缺口太大先掉的是肌肉和状态。每周掉重 0.5% 体重左右（你约 ${Math.round(w * 0.005 * 10) / 10} kg/周）是健康速度。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>训练前后：</b>练前 1 小时吃点快碳+蛋白（香蕉+酸奶）保证训练质量；练后正餐蛋白拉满。减脂期保力量的关键就是训练强度别掉，所以练前别空腹硬扛。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>食物选择：</b>高蛋白低热量——鸡胸、虾仁、巴沙鱼、蛋清、北豆腐、脱脂牛奶；高饱腹碳水——红薯、土豆、燕麦、玉米；蔬菜每餐一大盘（西兰花、生菜、黄瓜这类随便吃）；脂肪留给蛋黄和烹饪油，别碰坚果零食，热量密度太高。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>外食怎么点：</b>优先蒸煮炖、避开油炸勾芡；麻辣烫选清汤+多菜多肉、沙县小吃选蒸饺+青菜；奶茶可乐直接戒掉或换无糖，液体热量最不顶饿。</p>
+    <p style="font-size:14px;margin-bottom:8px"><b>一日示例（约 ${d.kcal} kcal，按你的目标配的量）：</b><br>早餐：${menuLine("鸡蛋", 100)}、${menuLine("脱脂牛奶", 250)}、${menuLine("燕麦片", 40)}<br>午餐：${menuLine("白米饭（熟）", 200)}、${menuLine("鸡胸肉", 200)}、${menuLine("蒜蓉西兰花", 250)}<br>练前：${menuLine("香蕉", 100)}<br>晚餐：${menuLine("红薯", 200)}、${menuLine("虾仁", 150)}、${menuLine("凉拌黄瓜", 200)}</p>
+    <p style="font-size:14px"><b>常见坑：</b>①掉肌肉——蛋白没吃够 ${d.protein} g、只做有氧不练力量，瘦下来也是松垮的；②周末报复性大吃一顿，一周缺口全填回去；③体重秤三五天不动就崩溃，脂肪减少看周均趋势，不看单日。</p>`;
+  } else if (p.goal === "增力") {
+    body = `<p style="font-size:14px;margin-bottom:8px"><b>增力简版：</b>热量小幅盈余（你的目标 ${d.kcal} kcal），蛋白质 ${d.protein} g 每天吃满，碳水 ${d.carbs} g 重点堆在训练前后——大重量训练靠糖原，练前一餐别省。体重每月涨 0.5–1 kg 就够，涨快了说明盈余过大。饮水 ${water} L/天，大重量出汗多时加电解质。</p>
+    <p style="font-size:14px"><b>常见坑：</b>为了冲重量猛吃脏增肌，体脂上去杠杆变差；还有睡眠不足硬冲 PR，先把恢复补上再谈重量。</p>`;
+  } else {
+    body = `<p style="font-size:14px;margin-bottom:8px"><b>塑形简版：</b>热量维持在 TDEE 附近（你的目标 ${d.kcal} kcal），蛋白质 ${d.protein} g（1.8 g/kg）吃满是关键——体重不变的情况下，肌肉多一点、脂肪少一点，线条就出来了。碳水 ${d.carbs} g 均匀分到三餐，训练日可以往练前练后挪一挪。饮水 ${water} L/天。</p>
+    <p style="font-size:14px"><b>常见坑：</b>只看体重秤——塑形期体重可能一个月不动，但腰围和照片在变；还有蛋白吃不够，光做有氧，越练越「瘦胖」。</p>`;
+  }
+  return head + body + `<button class="btn ghost" style="margin-top:10px" onclick="guideToggle()">收起</button>`;
+}
 
 /* ---------- 就地补录（并入训练页日卡） ---------- */
 let REC = null; // {di, date, draft:{exName: {useRx:bool, fatigue, sets:[{w,r}]}}}
@@ -1361,7 +1540,7 @@ function delCardio(i) {
 
 /* ---------- 导出 ---------- */
 function exportData(fmt) {
-  const data = { exportedAt: new Date().toISOString(), profile: S.profile, settings: S.settings, exWeights: S.exWeights, logs: S.logs, cardioLogs: S.cardioLogs, weightLogs: S.weightLogs, sleepLogs: S.sleepLogs, cycleWeek: S.cycleWeek };
+  const data = { exportedAt: new Date().toISOString(), profile: S.profile, settings: S.settings, exWeights: S.exWeights, logs: S.logs, cardioLogs: S.cardioLogs, weightLogs: S.weightLogs, sleepLogs: S.sleepLogs, cycleWeek: S.cycleWeek, mealLogs: S.mealLogs };
   let blob, name;
   if (fmt === "json") {
     blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1490,7 +1669,10 @@ function methodView() {
     <p class="muted" style="margin-top:6px">不练到绝对力竭，机械张力明显下降就停；不做强迫次数、不借力。自重动作按次数走梯度，计时动作按秒。</p></div>`;
   h += `<div class="card"><h3>容量怎么算</h3><p style="font-size:14px">BMR = Mifflin-St Jeor 公式；每日可恢复容量按训练年限：初阶 18 / 中阶 21 / 高阶 24 组（目标微调）；周总容量 = 每日组数 × 训练天数 × 本周正弦波系数；排课守每日硬上限，并按单次时长（每组约 3 分钟 + 热身 10 分钟）反推封顶。</p></div>`;
   h += `<div class="card"><h3>拉长位训练</h3><p style="font-size:14px">肌肉在被拉长的位置承受张力，增肌效率更高（舜主张的拉伸位行程）。有研究提示只练拉长位的增肌好于只练缩短位，但样本有限、结论因人而异；稳妥做法是不要放弃全行程，在全程基础上增加拉长位动作的比重。本应用已在动作库中标记「拉长位」，排课轮换时会优先排入。</p></div>`;
-  h += `<div class="card"><h3>健身小知识（全部 ${TIPS.length} 条）</h3>${TIPS.map(t => `<p style="font-size:14px;padding:6px 0;border-bottom:1px solid #f0f1f3"><b>${esc(t.t)}</b>：${esc(t.b)} <span class="muted">—— ${esc(t.s)}</span></p>`).join("")}</div>`;
+  const tipList = S.tipCat === "全部" ? TIPS : TIPS.filter(t => tipCatOf(t) === S.tipCat);
+  h += `<div class="card"><h3>健身小知识（全部 ${TIPS.length} 条）</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${["全部", ...TIP_CATS].map(c => `<button class="btn ${S.tipCat === c ? "" : "ghost"} small" onclick="tipSetCat('${c}')">${c}</button>`).join("")}</div>
+    ${tipList.map(t => `<p style="font-size:14px;padding:6px 0;border-bottom:1px solid #f0f1f3"><b>${esc(t.t)}</b><span class="muted"> · ${esc(tipCatOf(t))}</span>：${esc(t.b)} <span class="muted">—— ${esc(t.s)}</span></p>`).join("")}</div>`;
   return h;
 }
 
@@ -1954,6 +2136,7 @@ async function loadUserData(uid) {
     if (d.sleepLogs) S.sleepLogs = d.sleepLogs;
     if (d.cycleWeek) S.cycleWeek = d.cycleWeek;
     if (d.chatRead) S.chatRead = d.chatRead;
+    if (d.mealLogs) S.mealLogs = d.mealLogs;
   } catch (e) { console.error(e); }
   if (!S.settings) S.settings = defaultSettings();
   normalizeSettings();
@@ -1973,7 +2156,8 @@ function persistUserData() {
       weightLogs: S.weightLogs || {},
       sleepLogs: S.sleepLogs || {},
       cycleWeek: S.cycleWeek || 1,
-      chatRead: S.chatRead || {}
+      chatRead: S.chatRead || {},
+      mealLogs: S.mealLogs || {}
     }).catch(e => console.error(e));
   }, 400);
 }
