@@ -867,9 +867,9 @@ function buildPlan() {
   return { days, weekTotal, dayCap, groupWeek: actualGroupWeek, actualTotal };
 }
 function swapKey(di, unitId, idx) { return di + "|" + unitId + "|" + idx; }
-function swapExercise(di, unitId, idx, curName) {
+function swapExercise(di, unitId, idx, curName, group) {
   const cur = EX_MAP[curName]; if (!cur) return;
-  const alt = altExercise(cur);
+  const alt = altExercise(cur, group);
   if (alt.name === curName) { alert("这个动作暂时没有同模式备选"); return; }
   S.swaps[swapKey(di, unitId, idx)] = alt.name;
   render();
@@ -890,7 +890,7 @@ function effWW(name) { return S.exWeights[name] || histWeight(name) || 0; }
 function waveWord() { const c = waveArr(S.profile)[(S.cycleWeek - 1) % 4]; return c > 100 ? "加重" : (c < 100 ? "减量" : "标准"); }
 function waveLineHTML() {
   const p = S.profile;
-  return `<p class="muted" style="margin:0 2px 12px">第 ${S.cycleWeek} 周 · 本周强度：${waveWord()}${p.fat === "低" ? "（低体脂：强度振幅已收窄）" : ""} · 每个肌群刚出现疲劳就换下一个，不练到力竭 <button class="btn ghost small" onclick="advanceWeek()">推进到下周</button></p>`;
+  return `<p class="muted" style="margin:0 2px 12px">第 ${S.cycleWeek} 周 · 本周强度：${waveWord()}${p.fat === "低" ? "（低体脂：强度振幅已收窄）" : ""} · 每个肌群刚出现疲劳就换下一个，不练到力竭<br><button class="btn ghost small" style="margin-top:6px" onclick="advanceWeek()">推进到下周</button></p>`;
 }
 /* 数字说人话：本周比目标少多少、为什么 */
 function shortfallLine(plan) {
@@ -964,8 +964,8 @@ function dayCardHTML(d, di, plan, opts) {
     h += `<button class="ex-line" onclick="toggleEx('${key}')"><span class="nm">${esc(dispName(b.ex.name))}${b.ex.lengthened ? '<span class="tag">拉长位</span>' : ""}</span><span class="rx">${esc(rxSummary(b.ex, b.sets))}</span><span class="chev">${open ? "▾" : "›"}</span></button>`;
     if (open) {
       h += `<div class="ex-box">`;
-      if (b.ex.type === "w") h += `<div style="margin-bottom:6px"><span class="muted">工作重量</span> <input class="ww-input" type="number" step="0.5" placeholder="kg" value="${effWW(b.ex.name) || ""}" onchange="setExWeight('${esc(b.ex.name)}', this.value)"> kg ${!S.exWeights[b.ex.name] && histWeight(b.ex.name) ? '<span class="muted">（按上次记录预填，可改）</span>' : ""}<button class="btn ghost small" style="float:right" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}')">换个动作</button></div>`;
-      else h += `<div style="margin-bottom:6px;text-align:right"><button class="btn ghost small" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}')">换个动作</button></div>`;
+      if (b.ex.type === "w") h += `<div style="margin-bottom:6px"><span class="muted">工作重量</span> <input class="ww-input" type="number" step="0.5" placeholder="kg" value="${effWW(b.ex.name) || ""}" onchange="setExWeight('${esc(b.ex.name)}', this.value)"> kg ${!S.exWeights[b.ex.name] && histWeight(b.ex.name) ? '<span class="muted">（按上次记录预填，可改）</span>' : ""}<button class="btn ghost small" style="float:right" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}', '${esc(b.group)}')">换个动作</button></div>`;
+      else h += `<div style="margin-bottom:6px;text-align:right"><button class="btn ghost small" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}', '${esc(b.group)}')">换个动作</button></div>`;
       for (const wm of warmupLines(b.ex)) h += `<div class="set-line" style="color:#9aa0a6">热身 · ${esc(wm.main)}（不计组数）</div>`;
       for (const ln of prescriptionLines(b.ex, b.sets)) h += `<div class="set-line">第 ${ln.idx} 组 · <b>${esc(ln.main)}</b>${ln.tempo ? ` <span class="muted">${esc(ln.tempo)}</span>` : ""}</div>`;
       h += `<div class="rest-line" style="margin-top:4px">${esc(restNote(b.ex))}</div>`;
@@ -1077,11 +1077,13 @@ function warmupLines(ex) {
   return [mk("40%", 0.4, 10), mk("60%", 0.6, 6)];
 }
 /* 同模式备选（器械替换用） */
-function altExercise(ex) {
-  const same = EXERCISES[ex.group].map(n => EX_MAP[n[0]]).filter(e => e.pattern === ex.pattern && e.name !== ex.name);
+function altExercise(ex, group) {
+  const g = group || ex.group;
+  const pool = (EXERCISES[g] || []).map(n => EX_MAP[n[0]]).filter(e => e.name !== ex.name);
+  const same = pool.filter(e => e.pattern === ex.pattern);
   if (same.length) return same[0];
-  const rest = EXERCISES[ex.group].map(n => EX_MAP[n[0]]).filter(e => e.name !== ex.name);
-  return rest.length ? rest[0] : ex;
+  const sameType = pool.filter(e => e.type === ex.type);
+  return (sameType.length ? sameType : pool)[0] || ex;
 }
 function isUnilateral(ex) { return /单臂|单腿|单侧/.test(ex.name); }
 /* 有氧消耗估算：MET × 体重 kg × 小时 */
