@@ -11,23 +11,43 @@
    暖橙为唯一强调色；不花哨，但要有正经产品的质感
    ============================================================ */
 :root{
+  /* 色板：暖橙主色 + 深墨 + 中性灰阶 + 成功绿 + 提醒红，全站只用这一套 */
   --accent:#e8590c;
   --accent-light:#ff922b;
   --accent-soft:#fdeee0;
+  --accent-line:#f6ddc8;
   --ink:#22262b;
   --ink-deep:#191c20;
   --sub:#5d646c;
   --faint:#9aa1a8;
   --line:#eae4d9;
+  --line-soft:#f1ece3;
   --bg:#f5f2ed;
   --soft:#efe9e0;
+  --surface-soft:#faf7f2;
+  --field-bg:#faf8f5;
   --field-line:#ddd4c6;
-  --card-shadow:0 1px 2px rgba(34,38,43,.04),0 14px 34px rgba(34,38,43,.055);
-  --radius:18px;
-  --sp:8px;
+  --track:#edeae5;
+  --green:#2f9e44;
+  --green-soft:#e6f4ea;
+  --red:#d64545;
+  --red-soft:#fdeeee;
+  --red-line:#f3c8c8;
+  --warn-ink:#6b4a1f;
+  --dark-ink:#f1f3f5;
+  --dark-text:#ced4da;
+  --dark-sub:#adb5bd;
+  --dark-faint:#868e96;
+  --dark-2:#2b2f36;
+  --dark-field:#22262c;
+  --dark-line:#495057;
+  --card-shadow:0 1px 2px rgba(34,38,43,.03),0 8px 24px rgba(34,38,43,.05);
+  --radius:16px;
+  /* 间距梯度：4 / 8 / 12 / 16 / 24，全站留白只从这五档取 */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;padding-bottom:84px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.65;padding-bottom:84px}
 button,input,select{font:inherit}
 button{cursor:pointer;border:none;background:none;color:inherit}
 .hidden{display:none!important}
@@ -45,31 +65,34 @@ header .logo span{color:var(--accent-light)}
 #authArea .btn.ghost:active{background:rgba(255,255,255,.14)}
 
 /* ===== 按钮：一套样式，主按钮实心暖橙带轻阴影，次按钮白底描边 ===== */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;border:1px solid var(--accent);box-shadow:0 4px 14px rgba(232,89,12,.28);transition:transform .08s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 18px;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;border:1px solid var(--accent);box-shadow:0 4px 14px rgba(232,89,12,.28);transition:transform .08s ease}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--field-line);font-weight:500;box-shadow:none}
 .btn.small{min-height:34px;padding:5px 13px;font-size:13px;border-radius:9px}
+.btn.danger{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line);box-shadow:none;font-weight:600}
+.btn.danger:active{background:#fadede}
+.btn.ghost:active{background:var(--soft)}
 .btn:disabled{opacity:.55;box-shadow:none}
 
 /* ===== 底部标签栏：深墨，图标+文字，拇指易达 ===== */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink-deep);display:flex;overflow-x:auto;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 14px rgba(0,0,0,.18)}
 nav.tabs button{flex:1 0 auto;min-width:58px;min-height:58px;padding:7px 8px 6px;font-size:11px;color:#98a0a8;border-top:2px solid transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s ease,color .15s ease}
 nav.tabs button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav.tabs button.active{color:#fff;border-top-color:var(--accent)}
+nav.tabs button.active{color:#fff;border-top-color:var(--accent);background:rgba(255,255,255,.05);font-weight:600}
 nav.tabs button.active svg{stroke:var(--accent-light)}
 nav.tabs button:active{transform:scale(.95)}
-nav.tabs .dot{position:absolute;top:7px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#ff3b30}
+nav.tabs .dot{position:absolute;top:7px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--red)}
 
 /* ===== 布局与卡片：白卡、大圆角、柔和阴影 ===== */
-main{max-width:720px;margin:0 auto;padding:20px 14px 28px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 28px}
 @keyframes riseIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 main>.card,main>.big3,main>p{animation:riseIn .22s ease both}
-.card{background:#fff;border:1px solid rgba(234,228,217,.6);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;box-shadow:var(--card-shadow)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--card-shadow)}
 .card h3{font-size:17px;font-weight:700;margin-bottom:12px;letter-spacing:.2px}
 
 /* 大数字卡：每页第一眼的视觉主角 */
 .big3{display:flex;gap:12px;margin-bottom:16px}
-.big3 .num-card{flex:1;background:linear-gradient(180deg,#ffffff,#fffaf3);border:1px solid rgba(234,228,217,.6);border-radius:var(--radius);padding:20px 6px 15px;text-align:center;box-shadow:var(--card-shadow)}
+.big3 .num-card{flex:1;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 6px 14px;text-align:center;box-shadow:var(--card-shadow)}
 .big3 .num{font-size:34px;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
 .big3 .num small{font-size:14px;font-weight:600;color:var(--sub)}
 .big3 .lab{font-size:12px;color:var(--faint);margin-top:4px}
@@ -79,10 +102,12 @@ main>.card,main>.big3,main>p{animation:riseIn .22s ease both}
 /* ===== 表单 ===== */
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:500}
-.field input[type=number],.field input[type=text],.field input[type=email],.field input[type=password],.field select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff;font-size:15px}
-.field input:focus,.chat-input-row input:focus,.ww-input:focus,.log-set input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,89,12,.16)}
+.field input[type=number],.field input[type=text],.field input[type=email],.field input[type=password],.field select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--field-line);border-radius:12px;background:var(--field-bg);font-size:15px;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.field input:focus,.chat-input-row input:focus,.ww-input:focus,.log-set input:focus,.rec-table input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,89,12,.16)}
+.field input:focus{background:#fff}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:-3px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--soft);font-size:14px;transition:transform .08s ease}
+.seg button{min-height:40px;padding:8px 14px;border-radius:12px;background:var(--soft);font-size:14px;transition:transform .08s ease}
 .seg button:active{transform:scale(.96)}
 .seg button.on{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(232,89,12,.25)}
 .row2{display:flex;gap:10px}
@@ -98,15 +123,15 @@ main>.card,main>.big3,main>p{animation:riseIn .22s ease both}
 .group-block{padding:16px 0 2px}
 .group-name{font-weight:700;font-size:15px;margin-bottom:2px}
 .group-name .gs{color:var(--accent);font-size:13px;font-weight:600}
-.tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin-left:5px;vertical-align:1px;font-weight:600}
+.tag{display:inline-block;font-size:11px;line-height:1.6;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:5px;vertical-align:1px;font-weight:600}
 .tag.lv{background:var(--soft);color:var(--sub);font-weight:500}
 .tag.next{background:var(--accent);color:#fff}
-.ex-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 2px 9px 10px;border-left:3px solid #f4d8bf;margin-top:4px;min-height:42px}
+.ex-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 2px 9px 10px;border-left:3px solid var(--accent-line);margin-top:4px;min-height:42px}
 .ex-line .nm{font-size:14px;font-weight:600;min-width:0;flex-shrink:1}
 .ex-line .rx{flex:1;font-size:12px;color:var(--sub)}
 .ex-line .chev{color:var(--faint);font-size:13px;flex:none}
-.ex-box{background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:2px 0 8px 10px;animation:riseIn .18s ease both}
-.set-line{font-size:13px;color:#495057;padding-left:2px}
+.ex-box{background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:2px 0 8px 10px;animation:riseIn .18s ease both}
+.set-line{font-size:13px;color:var(--sub);padding-left:2px}
 .set-line b{color:var(--ink)}
 .rest-line{font-size:12px;color:var(--faint)}
 .ww-input{width:74px;min-height:34px;padding:4px 6px;border:1px solid var(--field-line);border-radius:8px;font-size:13px;background:#fff}
@@ -130,8 +155,8 @@ details-fold{animation:riseIn .2s ease both}
 
 /* ===== 动作库 ===== */
 .ex-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:48px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:15px}
-.ex-item:active{background:#faf6ef}
-.ex-detail{font-size:13px;color:#495057;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:11px;margin:6px 0 10px}
+.ex-item:active{background:var(--surface-soft)}
+.ex-detail{font-size:13px;color:var(--sub);background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:11px;margin:6px 0 10px}
 .ex-detail p{margin-bottom:4px}
 
 /* ===== 记录 / 数据 ===== */
@@ -139,12 +164,12 @@ details-fold{animation:riseIn .2s ease both}
 .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--faint)}
 .bar{width:100%;max-width:34px;background:linear-gradient(180deg,var(--accent-light),var(--accent));border-radius:6px 6px 3px 3px;min-height:3px}
 .analysis{background:var(--accent-soft);border-radius:12px;padding:11px 13px;font-size:14px}
-.list-row{font-size:14px;padding:10px 0;border-bottom:1px solid #f3efe7}
+.list-row{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
 .list-row:last-child{border-bottom:none}
 
 /* ===== 饮食表格 ===== */
 .switch-row{display:flex;gap:8px;margin-bottom:12px}
-.switch-row button{flex:1;min-height:42px;padding:9px;border-radius:11px;background:var(--soft);font-weight:600;transition:transform .08s ease}
+.switch-row button{flex:1;min-height:42px;padding:9px;border-radius:12px;background:var(--soft);font-weight:600;transition:transform .08s ease}
 .switch-row button:active{transform:scale(.97)}
 .switch-row button.on{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(232,89,12,.25)}
 table.diet{width:100%;border-collapse:collapse;font-size:14px}
@@ -153,7 +178,7 @@ table.diet tr:last-child td{border-bottom:none}
 table.diet td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 
 /* ===== 好友 / 聊天 ===== */
-.friend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 2px;border-bottom:1px solid #f3efe7}
+.friend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 2px;border-bottom:1px solid var(--line-soft)}
 .friend-row b{word-break:break-word}
 .ex-item>span:first-child{overflow:hidden}
 .ex-item>span:first-child>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -170,7 +195,7 @@ table.diet td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 .chat-input-row input{flex:1;min-height:46px;padding:10px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff}
 
 /* ===== 提示与横幅 ===== */
-.banner{background:#fff5f5;border:1px solid #ffc9c9;color:#c92a2a;border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+.banner{background:var(--red-soft);border:1px solid var(--red-line);color:var(--red);border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
 .tip-card{border-left:4px solid var(--accent)}
 
 /* ===== 登录页：深墨头图 + 居中大卡，像个正经产品 ===== */
@@ -182,43 +207,43 @@ body.auth-mode main{padding:0 14px 36px}
 .auth-hero .auth-logo{font-size:33px;font-weight:800;letter-spacing:1px;line-height:1.25}
 .auth-hero .auth-logo span{color:var(--accent-light)}
 .auth-hero .auth-sub{margin-top:12px;font-size:14px;color:#c3c9cf;line-height:1.7}
-.auth-card{padding:24px 20px 20px;border-radius:22px}
+.auth-card{padding:24px 20px 20px;border-radius:16px}
 .auth-card .field{margin-bottom:14px}
 .auth-card .field input[type=text],.auth-card .field input[type=password]{min-height:54px;font-size:16px;border-radius:14px;padding:12px 14px}
 .auth-btn{width:100%;min-height:54px;font-size:17px;border-radius:14px;margin-top:2px;letter-spacing:2px}
 .auth-note{margin-top:15px;font-size:12.5px;color:var(--faint);line-height:1.7;text-align:center}
 
 /* ===== 训练引导模式：大字大按钮，跟随新视觉 ===== */
-#workoutOverlay{position:fixed;inset:0;z-index:100;background:var(--ink-deep);color:#f1f3f5;display:flex;flex-direction:column;padding:24px 18px;overflow-y:auto}
-#workoutOverlay .wo-prog{font-size:14px;color:#adb5bd;text-align:center}
-#workoutOverlay .wo-ex{font-size:31px;font-weight:800;text-align:center;margin:16px 0 4px}
+#workoutOverlay{position:fixed;inset:0;z-index:100;background:var(--ink-deep);color:var(--dark-ink);display:flex;flex-direction:column;padding:24px 18px;overflow-y:auto}
+#workoutOverlay .wo-prog{font-size:13px;color:var(--dark-sub);text-align:center;align-self:center;background:rgba(255,255,255,.07);border-radius:999px;padding:6px 16px;font-weight:600;letter-spacing:.5px}
+#workoutOverlay .wo-ex{font-size:32px;font-weight:800;text-align:center;margin:16px 0 4px}
 #workoutOverlay .wo-set{font-size:19px;text-align:center;color:var(--accent-light);font-weight:700}
-#workoutOverlay .wo-rx{font-size:16px;text-align:center;color:#ced4da;margin:8px 0 20px;line-height:1.6}
+#workoutOverlay .wo-rx{font-size:16px;text-align:center;color:var(--dark-text);margin:8px 0 20px;line-height:1.6}
 #workoutOverlay .wo-inputs{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
-#workoutOverlay .wo-inputs label{font-size:13px;color:#adb5bd;display:block;text-align:center;margin-bottom:5px}
-#workoutOverlay .wo-inputs input{width:110px;font-size:24px;text-align:center;padding:10px;border-radius:12px;border:1px solid #495057;background:#22262c;color:#fff}
+#workoutOverlay .wo-inputs label{font-size:13px;color:var(--dark-sub);display:block;text-align:center;margin-bottom:5px}
+#workoutOverlay .wo-inputs input{width:110px;font-size:24px;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--dark-line);background:var(--dark-field);color:#fff}
 #workoutOverlay .wo-done{font-size:19px;min-height:58px;padding:15px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;width:100%;box-shadow:0 6px 18px rgba(232,89,12,.35)}
 #workoutOverlay .wo-done:active{transform:scale(.98)}
-#workoutOverlay .wo-timer{font-size:76px;font-weight:800;text-align:center;margin:22px 0 6px;font-variant-numeric:tabular-nums;color:#fff}
+#workoutOverlay .wo-timer{font-size:88px;font-weight:800;text-align:center;margin:22px 0 6px;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#fff}
 #workoutOverlay .wo-row{display:flex;gap:10px;margin-top:14px}
-#workoutOverlay .wo-row button{flex:1;min-height:52px;padding:13px;border-radius:12px;background:#2b2f36;color:#f1f3f5;font-size:16px;font-weight:600}
+#workoutOverlay .wo-row button{flex:1;min-height:52px;padding:13px;border-radius:12px;background:var(--dark-2);color:var(--dark-ink);font-size:16px;font-weight:600}
 #workoutOverlay .wo-row button:active{transform:scale(.97)}
-#workoutOverlay .wo-quit{margin-top:auto;text-align:center;color:#868e96;font-size:14px;padding:12px}
+#workoutOverlay .wo-quit{margin-top:auto;text-align:center;color:var(--dark-faint);font-size:14px;padding:12px}
 
 /* ===== 动作详情：示范图 + 重点提醒 ===== */
 .ex-img-wrap{position:relative;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:16/10;margin-bottom:10px}
 .ex-img-wrap .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:15px;font-weight:700;padding:0 12px;text-align:center}
 .ex-img-wrap .ex-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.remind{background:#fff6ea;border:1px solid #f3d9b8;border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.remind{background:var(--accent-soft);border:1px solid transparent;border-left:4px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .remind .remind-t{font-weight:700;color:var(--accent);margin-bottom:4px}
 .remind ul{list-style:none}
-.remind li{font-size:13px;color:#5c4322;padding:3px 0 3px 14px;position:relative}
+.remind li{font-size:13px;color:var(--warn-ink);padding:3px 0 3px 14px;position:relative}
 .remind li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .ex-thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
 #exOverlay{position:fixed;inset:0;z-index:90;background:rgba(20,22,26,.55);display:flex;align-items:flex-end;justify-content:center}
-#exOverlay .ex-sheet{background:#fff;width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px;animation:riseIn .2s ease both}
+#exOverlay .ex-sheet{background:#fff;width:100%;max-width:720px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:20px 16px;animation:riseIn .2s ease both}
 #exOverlay .ex-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:17px}
-.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;margin-left:6px;vertical-align:2px}
+.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;margin-left:6px;vertical-align:2px}
 .last-msg{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;display:inline-block;vertical-align:bottom}
 
 /* ===== 补录组行：标签整行 + 输入整行，次数框和删除按钮不掉行 ===== */
@@ -227,6 +252,19 @@ body.auth-mode main{padding:0 14px 36px}
 .log-set .ls-ins{display:flex;gap:6px;align-items:center}
 .log-set .ls-ins input{width:70px;min-height:38px;padding:5px 6px;border:1px solid var(--field-line);border-radius:8px;background:#fff;flex:none}
 .log-set .ls-ins .btn{flex:none}
+
+/* ===== 进度条：全站统一组件（饮食目标等） ===== */
+.pbar{margin:8px 0}
+.pbar-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.pbar-head .pv{color:var(--sub);font-variant-numeric:tabular-nums}
+.pbar-track{height:8px;background:var(--track);border-radius:999px;overflow:hidden}
+.pbar-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .3s ease}
+.pbar-fill.over{background:var(--red)}
+
+/* ===== 训练小结：绿色对勾徽章，成就感但不花哨 ===== */
+#workoutOverlay .wo-finish::before{content:"\2713";display:flex;align-items:center;justify-content:center;width:84px;height:84px;margin:0 auto 20px;border-radius:50%;border:3px solid var(--green);background:rgba(47,158,68,.14);color:var(--green);font-size:42px;font-weight:800;line-height:1}
+#workoutOverlay .wo-timer .unit{font-size:26px;color:var(--dark-sub);font-weight:600;letter-spacing:0}
+#workoutOverlay .wo-done.wo-alt{background:var(--dark-2);box-shadow:none}
 </style>
 </head>
 <body>
@@ -915,7 +953,7 @@ function dayCardHTML(d, di, plan, opts) {
   let h = `<div class="card"><div class="day-head"><span class="t">第 ${d.day} 天${di === nextIdx ? '<span class="tag next">下一次训练</span>' : ""}${dl ? '<span class="tag">✓ 已完成</span>' : ""}</span><span class="muted">共 ${d.totalSets} 组 · 约 ${d.minutes} 分钟（含热身）</span></div>`;
   const startBtn = `<button class="btn" style="width:100%;padding:13px;${opts.startTop ? "margin-top:12px" : "margin-top:16px"}" onclick="startWorkout(${di})">${dl ? "↻ 再练一次（第 " + d.day + " 天）" : "▶ 开始锻炼（第 " + d.day + " 天）"}</button>`;
   if (opts.startTop) h += startBtn;
-  if (dl) h += `<div style="margin-top:10px;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b style="font-size:13px">✓ ${esc(dl.date)} 已完成 ${doneSets} 组</b>${logSummaryHTML(dl.log)}</div>`;
+  if (dl) h += `<div style="margin-top:10px;background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b style="font-size:13px">✓ ${esc(dl.date)} 已完成 ${doneSets} 组</b>${logSummaryHTML(dl.log)}</div>`;
   if (!d.blocks.length) h += `<p class="muted" style="margin-top:8px">本日无安排（容量已按上限分配到其他天）</p>`;
   const unitCnt = {};
   for (const b of d.blocks) {
@@ -1481,7 +1519,7 @@ function dietView() {
   const meal = r => Math.round(d.kcal * r);
   const mdate = mealDate(), isToday = mdate === todayStr();
   const day = mealDay(mdate), tot = mealTotals(mdate);
-  const bar = (label, val, goal, unit) => { const pct = goal > 0 ? Math.min(100, Math.round(val / goal * 100)) : 0; const over = goal > 0 && val > goal; return `<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${label}</span><span>${val} / ${goal} ${unit}${over ? " · 超了" : ""}</span></div><div style="height:8px;background:#eef0f2;border-radius:4px;overflow:hidden;margin-top:3px"><div style="height:100%;width:${pct}%;background:${over ? "#d64545" : "var(--accent,#e8590c)"};border-radius:4px"></div></div></div>`; };
+  const bar = (label, val, goal, unit) => { const pct = goal > 0 ? Math.min(100, Math.round(val / goal * 100)) : 0; const over = goal > 0 && val > goal; return `<div class="pbar"><div class="pbar-head"><span>${label}</span><span class="pv">${val} / ${goal} ${unit}${over ? " · 超了" : ""}</span></div><div class="pbar-track"><div class="pbar-fill${over ? " over" : ""}" style="width:${pct}%"></div></div></div>`; };
   let h = `<div class="card"><div class="switch-row">
       <button class="${S.dietMode === "train" ? "on" : ""}" onclick="dietSet('train')">训练日</button>
       <button class="${S.dietMode === "rest" ? "on" : ""}" onclick="dietSet('rest')">休息日</button></div>
@@ -1532,7 +1570,7 @@ function dietView() {
     const photo = day.photos && day.photos[m];
     h += `<div class="card"><h3>${m}${items.length ? ` · ${sub} kcal` : ""}</h3>
       ${items.length ? items.map((it, idx) => `<div class="list-row"><span>${esc(it.name)} ${it.g}g</span><span>${it.kcal} kcal <button class="btn ghost small" onclick="mealDelItem('${m}',${idx})">删</button></span></div>`).join("") : `<p class="muted">还没记。用上面的搜索把这顿吃的一道道加上。</p>`}
-      ${photo ? `<img src="${photo}" style="width:100%;border-radius:10px;margin-top:8px"><div style="margin-top:6px"><button class="btn ghost small" onclick="mealDelPhoto('${m}')">删除照片</button></div>` : `<label class="btn ghost small" style="display:inline-block;margin-top:8px">📷 拍/选一张这顿的照片<input type="file" accept="image/*" style="display:none" onchange="mealPhoto(this,'${m}')"></label>`}
+      ${photo ? `<img src="${photo}" style="width:100%;border-radius:10px;margin-top:8px"><div style="margin-top:6px"><button class="btn danger small" onclick="mealDelPhoto('${m}')">删除照片</button></div>` : `<label class="btn ghost small" style="display:inline-block;margin-top:8px">📷 拍/选一张这顿的照片<input type="file" accept="image/*" style="display:none" onchange="mealPhoto(this,'${m}')"></label>`}
       </div>`;
   }
   h += `<p class="muted" style="margin:0 2px 12px">照片只是留档、方便日后对照，网页没有 AI 识图、不会自动认菜；热量按你在食物库里选的食物和克数计算（估算）。</p>`;
@@ -1868,7 +1906,7 @@ function friendsView() {
     const un = unreadCount(uid);
     const preview = last ? `<br><span class="last-msg">${last.from === S.user.uid ? "我：" : ""}${esc(last.text)}</span> <span class="muted">${fmtTime(last.ts)}</span>` : "";
     h += `<div class="friend-row"><div style="min-width:0"><b>${esc(f.nickname || "好友")}</b>${un ? `<span class="unread-badge">${un}</span>` : ""}${justDone ? '<span class="tag">刚练完</span>' : ""}<br><span class="muted">${parts.join(" · ")}</span>${preview}</div>
-      <div style="display:flex;gap:6px;align-items:center;flex:none">${pub.training ? '<span class="live-badge">正在练</span>' : ""}${justDone ? `<button class="btn ghost small" onclick="likeFriend('${uid}')">👍 点赞</button>` : ""}<button class="btn ghost small" onclick="openChat('${uid}')">聊天</button><button class="btn ghost small" onclick="removeFriend('${uid}')">删除</button></div></div>`;
+      <div style="display:flex;gap:6px;align-items:center;flex:none">${pub.training ? '<span class="live-badge">正在练</span>' : ""}${justDone ? `<button class="btn ghost small" onclick="likeFriend('${uid}')">👍 点赞</button>` : ""}<button class="btn ghost small" onclick="openChat('${uid}')">聊天</button><button class="btn danger small" onclick="removeFriend('${uid}')">删除</button></div></div>`;
   }
   h += `</div>`;
   // 小组周榜：只比本周训练天数 + 完成率，不比重量
@@ -2015,7 +2053,7 @@ function renderWorkout() {
       <div class="wo-rx">状态差就少练一点、练好一点：减量 = 组数多的动作各去掉最后一组，每个动作至少留 2 组</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
         <button class="wo-done" onclick="beginWorkout('好')">😀 状态好 · 正常练（共 ${total} 组）</button>
-        <button class="wo-done" style="background:#2b2f36" onclick="beginWorkout('差')">😪 状态差 · 今天减量（${total} 组 → ${reduced} 组）</button>
+        <button class="wo-done wo-alt" onclick="beginWorkout('差')">😪 状态差 · 今天减量（${total} 组 → ${reduced} 组）</button>
       </div>
       <div class="wo-quit" onclick="quitWorkout()">取消</div>`;
     return;
@@ -2027,9 +2065,9 @@ function renderWorkout() {
       <div class="wo-set">这个动作练完了，感觉怎么样？</div>
       <div class="wo-rx">每个动作只问一次，选一下，帮你判断下周该不该回落</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
-        <button class="wo-done" style="background:#2b2f36" onclick="woFatiguePick(1)">轻松</button>
-        <button class="wo-done" style="background:#2b2f36" onclick="woFatiguePick(2)">适中</button>
-        <button class="wo-done" style="background:#2b2f36" onclick="woFatiguePick(3)">吃力</button>
+        <button class="wo-done wo-alt" onclick="woFatiguePick(1)">轻松</button>
+        <button class="wo-done wo-alt" onclick="woFatiguePick(2)">适中</button>
+        <button class="wo-done wo-alt" onclick="woFatiguePick(3)">吃力</button>
       </div>
       <div class="wo-quit" onclick="quitWorkout()">退出训练（不保存）</div>`;
     return;
@@ -2062,7 +2100,7 @@ function renderWorkout() {
     const doneEx = WO.queue[WO.pos].ex;
     const doneN = Object.values(WO.results || {}).reduce((a, v) => a + v.length, 0);
     ov.innerHTML = `<div class="wo-prog">休息中 · 还剩 ${WO.queue.slice(WO.pos + 1).filter(q => !q.warm).length} 个工作组</div>
-      <div class="wo-timer">${WO.restLeft}<span style="font-size:26px;color:#adb5bd"> 秒</span></div>
+      <div class="wo-timer">${WO.restLeft}<span class="unit"> 秒</span></div>
       <div class="wo-set" style="color:#ced4da;font-size:15px">${esc(restNote(doneEx))}</div>
       <div class="wo-set">下一组：${esc(woNextLabel(WO.pos + 1))}</div>
       <div class="wo-row"><button onclick="woRestAdjust(-15)">−15 秒</button><button onclick="woRestAdjust(15)">+15 秒</button><button onclick="woRestSet(30)">改成 30 秒</button><button onclick="woRestSkip()">跳过休息</button></div>
@@ -2089,7 +2127,7 @@ function enterRest() {
     WO.restLeft--;
     if (WO.restLeft <= 0) { woRestSkip(); return; }
     const t = document.querySelector("#workoutOverlay .wo-timer");
-    if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>';
+    if (t) t.innerHTML = WO.restLeft + '<span class="unit"> 秒</span>';
   }, 1000);
 }
 function woSetWW(name, v) { // 训练中改工作重量：存下并按新重量重算全程处方
@@ -2110,8 +2148,8 @@ function woUndoSkip() {
   WO.pos = WO.lastSkip.pos; WO.lastSkip = null; WO.phase = "do";
   saveWOState(); renderWorkout();
 }
-function woRestAdjust(d) { WO.restLeft = Math.max(0, WO.restLeft + d); const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>'; }
-function woRestSet(sec) { WO.restLeft = sec; const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>'; }
+function woRestAdjust(d) { WO.restLeft = Math.max(0, WO.restLeft + d); const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span class="unit"> 秒</span>'; }
+function woRestSet(sec) { WO.restLeft = sec; const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span class="unit"> 秒</span>'; }
 function woToggleDone() { WO.showDone = !WO.showDone; renderWorkout(); }
 function woEditResult(name, i, k, v) { // 训练中回看并修改已完成的组
   const s = (WO.results[name] || [])[i]; if (!s) return;
@@ -2151,7 +2189,7 @@ function woCompleteSet() {
   if (WO.pos >= WO.queue.length - 1) { finishWorkout(); return; }
   enterRest();
 }
-function woRestAdd() { WO.restLeft += 30; const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>'; }
+function woRestAdd() { WO.restLeft += 30; const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span class="unit"> 秒</span>'; }
 function woRestSkip() {
   clearInterval(WO.timer);
   if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
@@ -2183,7 +2221,7 @@ function finishWorkout() {
   const snack = dc ? Math.round(dc.carbs * 0.4) : 0;
   const waterDay = S.profile ? Math.round(S.profile.weight * 32 / 100) * 100 : 2000;
   const ov = document.getElementById("workoutOverlay");
-  ov.innerHTML = `<div class="wo-ex" style="margin-top:60px">🎉 练完了</div>
+  ov.innerHTML = `<div class="wo-ex wo-finish" style="margin-top:36px">🎉 练完了</div>
     <div class="wo-rx">本次完成 ${doneSets} / ${day.totalSets} 组 · 完成率 ${day.totalSets ? Math.round(doneSets / day.totalSets * 100) : 100}%<br>已自动存为今天的记录，回到训练页的日卡上就能看到这次的重量和次数。<br><br>🍚 加餐参考：今天碳水目标约 ${dc ? dc.carbs : "—"} g，练后这一餐补约 ${snack} g 碳水（一碗米饭 + 一根香蕉差不多），蛋白质别落下。<br>💧 补水参考：全天约 ${waterDay} ml（按体重 ${S.profile ? S.profile.weight : "—"} kg × 约 32 ml 估算），练后先补 500 ml 左右，分次慢慢喝。</div>
     <button class="wo-done" onclick="closeWorkout()">完成</button>`;
   WO = null;
