@@ -93,7 +93,7 @@ main>.card,main>.big3,main>p{animation:riseIn .22s ease both}
 .day-head .t{font-size:17px;font-weight:700}
 .day-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:4px 0;min-height:44px}
 .day-row .t{font-size:16px;font-weight:700;white-space:nowrap}
-.day-row .sum{flex:1;color:var(--sub);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day-row .sum{flex:1;color:var(--sub);font-size:13px}
 .day-row .chev,.fold-head .chev{color:var(--faint);font-size:15px;flex:none;transition:transform .2s ease}
 .group-block{padding:16px 0 2px}
 .group-name{font-weight:700;font-size:15px;margin-bottom:2px}
@@ -102,8 +102,8 @@ main>.card,main>.big3,main>p{animation:riseIn .22s ease both}
 .tag.lv{background:var(--soft);color:var(--sub);font-weight:500}
 .tag.next{background:var(--accent);color:#fff}
 .ex-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 2px 9px 10px;border-left:3px solid #f4d8bf;margin-top:4px;min-height:42px}
-.ex-line .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-shrink:1}
-.ex-line .rx{flex:1;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-line .nm{font-size:14px;font-weight:600;min-width:0;flex-shrink:1}
+.ex-line .rx{flex:1;font-size:12px;color:var(--sub)}
 .ex-line .chev{color:var(--faint);font-size:13px;flex:none}
 .ex-box{background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:2px 0 8px 10px;animation:riseIn .18s ease both}
 .set-line{font-size:13px;color:#495057;padding-left:2px}
@@ -114,6 +114,19 @@ main>.card,main>.big3,main>p{animation:riseIn .22s ease both}
 .fold-head{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:44px}
 .fold-head .t{font-size:17px;font-weight:700}
 details-fold{animation:riseIn .2s ease both}
+
+/* ===== 简化版新增：补录紧凑表 / 吸顶保存 / 清单圆点 / 进度行 ===== */
+.sticky-save{position:sticky;top:58px;z-index:6;display:flex;gap:8px;background:#fff;padding:8px 0;margin-top:10px}
+.rec-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.rec-table th{color:var(--faint);font-weight:500;text-align:left;padding:2px 4px;font-size:12px}
+.rec-table td{padding:3px 4px;vertical-align:middle}
+.rec-table td.rx{color:var(--sub);font-size:12px}
+.rec-table input{width:66px;min-height:36px;padding:4px 6px;border:1px solid var(--field-line);border-radius:8px;font-size:14px;background:#fff}
+.set-dots{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.set-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--field-line);background:#fff;color:var(--faint);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.set-dot.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.prog-line{font-size:13px;color:var(--sub);margin:0 2px 12px}
+.foot-link{display:block;width:100%;text-align:center;padding:12px;color:var(--sub);font-size:13px}
 
 /* ===== 动作库 ===== */
 .ex-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:48px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:15px}
@@ -570,6 +583,8 @@ let S = {
   openDay: -1,             // 训练页展开的日卡下标（-1=用默认「下一次训练」）
   openEx: null,            // 训练页展开的动作明细键 "di|动作名"
   settingsOpen: false,     // 训练页底部「计划设置」折叠区
+  accountOpen: false,      // v4：账号折叠区
+  planFold: false,         // v3：本周计划折叠区
   showQ: false,            // 问卷打开中（点选项只更新选中态，不跳页）
   mealLogs: {},            // "YYYY-MM-DD" -> {meals:{早餐:[{name,g,kcal,p,c,f}],...}, photos:{早餐:dataURL,...}}
   mealDate: null,          // 饮食页正在看的日期（null=今天）
@@ -822,24 +837,205 @@ function swapExercise(di, unitId, idx, curName) {
   render();
 }
 
+/* ================= 简化版共通：工作重量预填 / 日卡渲染 / 练完留痕 ================= */
+/* 工作重量：优先用用户填的，没有就用最近记录里的最大重量预填，保证处方永远有公斤数 */
+function histWeight(name) {
+  const dates = Object.keys(S.logs).sort().reverse();
+  for (const d of dates) {
+    const e = (S.logs[d].entries || []).find(x => x.name === name);
+    if (e) { const ws = e.sets.map(s => s.w || 0).filter(w => w > 0); if (ws.length) return Math.max.apply(null, ws); }
+  }
+  return 0;
+}
+function effWW(name) { return S.exWeights[name] || histWeight(name) || 0; }
+/* 本周强度（正弦波系数）说人话 */
+function waveWord() { const c = waveArr(S.profile)[(S.cycleWeek - 1) % 4]; return c > 100 ? "加重" : (c < 100 ? "减量" : "标准"); }
+function waveLineHTML() {
+  const p = S.profile;
+  return `<p class="muted" style="margin:0 2px 12px">第 ${S.cycleWeek} 周 · 本周强度：${waveWord()}${p.fat === "低" ? "（低体脂：强度振幅已收窄）" : ""} · 每个肌群刚出现疲劳就换下一个，不练到力竭 <button class="btn ghost small" onclick="advanceWeek()">推进到下周</button></p>`;
+}
+/* 数字说人话：本周比目标少多少、为什么 */
+function shortfallLine(plan) {
+  const p = S.profile;
+  if (plan.actualTotal >= plan.weekTotal) return "";
+  const short = plan.weekTotal - plan.actualTotal;
+  let reason;
+  if (plan.dayCap * p.days < plan.weekTotal) reason = `每天最多 ${plan.dayCap} 组（${plan.dayCap < dailySets(p) ? "每次 " + p.sessionMinutes + " 分钟的时长上限" : "每日恢复上限"}），${p.days} 天最多排 ${plan.dayCap * p.days} 组`;
+  else reason = `每次最多 ${p.groupsPerDay} 个肌群，一天放不下更多动作`;
+  return `<p class="muted" style="margin:0 2px 12px">本周比目标少 ${short} 组，因为${reason}。想排满可加天数、延长时间或增加每次肌群数。</p>`;
+}
+/* 某天日卡对应的本周已保存记录（练完留痕用） */
+function dayLogFor(di) {
+  const wk = weekKey(todayStr());
+  let best = null;
+  for (const d of Object.keys(S.logs)) if (weekKey(d) === wk && S.logs[d].dayIdx === di) { if (!best || d > best.date) best = { date: d, log: S.logs[d] }; }
+  return best;
+}
+function logSummaryHTML(log) {
+  return (log.entries || []).map(e => {
+    const sets = e.sets.map(s => (s.w ? s.w + "kg×" : "×") + s.r).join("、");
+    return `<div class="set-line">${esc(dispName(e.name))}：${esc(sets)}</div>`;
+  }).join("");
+}
+function summaryLineSlim() {
+  const p = S.profile; if (!p) return "";
+  return `<span class="muted">${p.sex} · ${p.age}岁 · ${p.weight}kg · ${esc(p.goal)} · ${esc(p.years)}</span> <button class="link-btn" style="padding:2px" onclick="goTab('__q')">重测</button>`;
+}
+function resumeBannerHTML() {
+  const savedWO = (S.user || !CONFIGURED) ? loadWOState() : null;
+  if (!savedWO) return "";
+  const doneN = Object.values(savedWO.results || {}).reduce((a, v) => a + v.length, 0);
+  return `<div class="card" style="border-left:4px solid var(--accent)"><b>有未完成的训练</b><p class="muted" style="margin:4px 0 10px">第 ${(savedWO.dayIdx || 0) + 1} 天 · 已完成 ${doneN} 组（${esc(savedWO.date || "")}），刷新或退出不会丢。</p><div style="display:flex;gap:8px"><button class="btn" onclick="resumeWorkout()">继续训练</button><button class="btn ghost" onclick="discardWorkout()">放弃这次</button></div></div>`;
+}
+function tipCardHTML() {
+  const tip = dailyTip();
+  return `<div class="card tip-card"><h3>💡 今日小知识 · ${esc(tip.t)}</h3><p style="font-size:14px">${esc(tip.b)}</p><p class="muted">—— ${esc(tip.s)} <a href="javascript:void(0)" onclick="goTab('method')">看全部知识 →</a></p></div>`;
+}
+function restCardHTML() {
+  const p = S.profile;
+  return `<div class="card"><h3>休息日</h3><p class="muted">本周其余 ${7 - p.days} 天休息。睡够 7–9 小时，蛋白质照饮食页休息日目标吃，恢复好了下周才有资格上量。</p><p class="muted" style="margin-top:6px">补水参考：约 ${Math.round(p.weight * 32 / 100) / 10} L/天（体重 × 约 32 ml 估算），出汗多再加。</p></div>`;
+}
+function settingsFoldHTML() {
+  return `<div class="card" style="padding-top:10px;padding-bottom:10px"><button class="fold-head" onclick="toggleSettings()"><span class="t">计划设置</span><span class="chev">${S.settingsOpen ? "▾" : "›"}</span></button>${S.settingsOpen ? "" : `<p class="muted">肌群权重与级别、分段与弱侧、隐私、改密码、数据导出都在这里</p>`}</div>`;
+}
+function togglePlanFold() { S.planFold = !S.planFold; render(); }
+function toggleAccount() { S.accountOpen = !S.accountOpen; render(); }
+/* 折叠的日卡一行 */
+function dayRowHTML(d, di, nextIdx) {
+  const groups = [...new Set(d.blocks.map(b => b.label || b.group))].join("、");
+  const dl = dayLogFor(di);
+  return `<div class="card" style="padding-top:10px;padding-bottom:10px"><button class="day-row" onclick="toggleDay(${di})"><span class="t">第 ${d.day} 天</span><span class="sum">${dl ? "✓ 已练 · " : ""}${di === nextIdx ? "下一次 · " : ""}${groups ? esc(groups) + " · " : ""}${d.totalSets} 组 · 约 ${d.minutes} 分钟</span><span class="chev">›</span></button></div>`;
+}
+/* 展开的日卡：opts.startTop 时开始按钮在卡顶；练过的天显示留痕和实际数字 */
+function dayCardHTML(d, di, plan, opts) {
+  opts = opts || {};
+  const nextIdx = nextTrainIdx(plan);
+  const dl = dayLogFor(di);
+  const doneSets = dl ? dl.log.entries.reduce((a, e) => a + e.sets.length, 0) : 0;
+  let h = `<div class="card"><div class="day-head"><span class="t">第 ${d.day} 天${di === nextIdx ? '<span class="tag next">下一次训练</span>' : ""}${dl ? '<span class="tag">✓ 已完成</span>' : ""}</span><span class="muted">共 ${d.totalSets} 组 · 约 ${d.minutes} 分钟（含热身）</span></div>`;
+  const startBtn = `<button class="btn" style="width:100%;padding:13px;${opts.startTop ? "margin-top:12px" : "margin-top:16px"}" onclick="startWorkout(${di})">${dl ? "↻ 再练一次（第 " + d.day + " 天）" : "▶ 开始锻炼（第 " + d.day + " 天）"}</button>`;
+  if (opts.startTop) h += startBtn;
+  if (dl) h += `<div style="margin-top:10px;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b style="font-size:13px">✓ ${esc(dl.date)} 已完成 ${doneSets} 组</b>${logSummaryHTML(dl.log)}</div>`;
+  if (!d.blocks.length) h += `<p class="muted" style="margin-top:8px">本日无安排（容量已按上限分配到其他天）</p>`;
+  const unitCnt = {};
+  for (const b of d.blocks) {
+    const uidx = unitCnt[b.unitId] = (unitCnt[b.unitId] || 0) + 1;
+    const key = di + "|" + b.ex.name;
+    const open = S.openEx === key;
+    h += `<div class="group-block"><div class="group-name">${esc(b.label || b.group)}${S.settings.imbalance[b.group] ? '<span class="tag">弱侧优先</span>' : ""} <span class="gs">${S.settings.goals[b.group] && S.settings.goals[b.group] !== "综合整体发展" ? esc(S.settings.goals[b.group]) + " · " : ""}${b.sets} 组</span></div>`;
+    h += `<button class="ex-line" onclick="toggleEx('${key}')"><span class="nm">${esc(dispName(b.ex.name))}${b.ex.lengthened ? '<span class="tag">拉长位</span>' : ""}</span><span class="rx">${esc(rxSummary(b.ex, b.sets))}</span><span class="chev">${open ? "▾" : "›"}</span></button>`;
+    if (open) {
+      h += `<div class="ex-box">`;
+      if (b.ex.type === "w") h += `<div style="margin-bottom:6px"><span class="muted">工作重量</span> <input class="ww-input" type="number" step="0.5" placeholder="kg" value="${effWW(b.ex.name) || ""}" onchange="setExWeight('${esc(b.ex.name)}', this.value)"> kg ${!S.exWeights[b.ex.name] && histWeight(b.ex.name) ? '<span class="muted">（按上次记录预填，可改）</span>' : ""}<button class="btn ghost small" style="float:right" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}')">换个动作</button></div>`;
+      else h += `<div style="margin-bottom:6px;text-align:right"><button class="btn ghost small" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}')">换个动作</button></div>`;
+      for (const wm of warmupLines(b.ex)) h += `<div class="set-line" style="color:#9aa0a6">热身 · ${esc(wm.main)}（不计组数）</div>`;
+      for (const ln of prescriptionLines(b.ex, b.sets)) h += `<div class="set-line">第 ${ln.idx} 组 · <b>${esc(ln.main)}</b>${ln.tempo ? ` <span class="muted">${esc(ln.tempo)}</span>` : ""}</div>`;
+      h += `<div class="rest-line" style="margin-top:4px">${esc(restNote(b.ex))}</div>`;
+      h += `<button class="link-btn" onclick="showExDetail('${esc(b.ex.name)}')">看示范图和重点提醒 →</button>`;
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+  if (!opts.startTop) h += startBtn;
+  h += `<div style="text-align:center;margin-top:6px"><button class="link-btn" onclick="openDayRec(${di})">${REC && REC.di === di ? "收起补录" : "补录 / 修改这一天的记录"}</button></div>`;
+  if (REC && REC.di === di) h += dayRecHTML(di);
+  h += `</div>`;
+  return h;
+}
+/* v2 清单版：今天的日卡做成清单，点圆点直接记组 */
+function v2Dot(di, name, idx) {
+  const plan = buildPlan(); if (!plan) return;
+  const day = plan.days[di]; if (!day) return;
+  const blk = day.blocks.find(b => b.ex.name === name); if (!blk) return;
+  const date = todayStr();
+  let log = S.logs[date];
+  if (!log || log.dayIdx !== di) log = { dayIdx: di, snapshot: { totalSets: day.totalSets }, entries: [], savedAt: Date.now() };
+  let e = log.entries.find(x => x.name === name);
+  const cur = e ? e.sets.length : 0;
+  if (idx < cur) { // 点已亮的圆点：撤销这一组和它后面的
+    e.sets = e.sets.slice(0, idx);
+    if (!e.sets.length) log.entries = log.entries.filter(x => x.name !== name);
+  } else {
+    if (!e) { e = { name, sets: [], fatigue: 0 }; log.entries.push(e); }
+    const lines = prescriptionLines(blk.ex, blk.sets);
+    while (e.sets.length <= idx && e.sets.length < blk.sets) {
+      const ln = lines[e.sets.length];
+      e.sets.push({ w: ln && ln.kg != null ? ln.kg : (effWW(name) || 0), r: ln ? ln.repMid : 0 });
+    }
+  }
+  log.savedAt = Date.now();
+  if (log.entries.length) S.logs[date] = log; else delete S.logs[date];
+  persistUserData(); updatePublicProfile();
+  render();
+}
+function checklistCardHTML(d, di, plan) {
+  const nextIdx = nextTrainIdx(plan);
+  const date = todayStr();
+  const log = S.logs[date] && S.logs[date].dayIdx === di ? S.logs[date] : null;
+  const doneWork = log ? log.entries.reduce((a, e) => a + e.sets.length, 0) : 0;
+  let h = `<div class="card"><div class="day-head"><span class="t">第 ${d.day} 天${di === nextIdx ? '<span class="tag next">下一次训练</span>' : ""}${log ? '<span class="tag">✓ 已记 ' + doneWork + " 组</span>" : ""}</span><span class="muted">共 ${d.totalSets} 组 · 约 ${d.minutes} 分钟（含热身）</span></div>`;
+  h += `<p class="muted" style="margin-top:6px">点圆点直接记组：点亮 = 这组按处方做完了；再点已亮的 = 撤销它和后面的组。重量不对，先在动作下面改工作重量。</p>`;
+  if (!d.blocks.length) h += `<p class="muted" style="margin-top:8px">本日无安排（容量已按上限分配到其他天）</p>`;
+  for (const b of d.blocks) {
+    const e = log ? log.entries.find(x => x.name === b.ex.name) : null;
+    const done = e ? e.sets.length : 0;
+    h += `<div class="group-block"><div class="group-name">${esc(b.label || b.group)}${S.settings.imbalance[b.group] ? '<span class="tag">弱侧优先</span>' : ""} <span class="gs">${b.sets} 组</span></div>`;
+    h += `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">${esc(dispName(b.ex.name))}${b.ex.lengthened ? '<span class="tag">拉长位</span>' : ""}</span><span class="muted">${esc(rxSummary(b.ex, b.sets))}</span></div>`;
+    if (b.ex.type === "w") h += `<div style="margin-top:2px"><span class="muted">工作重量</span> <input class="ww-input" type="number" step="0.5" placeholder="kg" value="${effWW(b.ex.name) || ""}" onchange="setExWeight('${esc(b.ex.name)}', this.value)"> kg</div>`;
+    h += `<div class="set-dots">${Array.from({ length: b.sets }, (_, i) => `<button class="set-dot ${i < done ? "on" : ""}" onclick="v2Dot(${di}, '${esc(b.ex.name)}', ${i})">${i + 1}</button>`).join("")}</div>`;
+    h += `</div>`;
+  }
+  h += `<div style="margin-top:16px"><button class="btn ghost" style="width:100%;padding:12px" onclick="startWorkout(${di})">引导练（全屏一步步带）</button></div>`;
+  h += `<p class="muted" style="margin-top:8px">已完成 ${doneWork} / ${d.totalSets} 组${log ? "，已存为今天的记录" : ""}</p>`;
+  h += `<div style="text-align:center;margin-top:2px"><button class="link-btn" onclick="openDayRec(${di})">${REC && REC.di === di ? "收起补录" : "补录 / 修改这一天的记录"}</button></div>`;
+  if (REC && REC.di === di) h += dayRecHTML(di);
+  h += `</div>`;
+  return h;
+}
+/* 训练模式：下一组是什么（做组界面和休息屏共用） */
+function woNextLabel(fromPos) {
+  const n = WO.queue[fromPos];
+  if (!n) return "没有了，这是最后一组";
+  return dispName(n.ex.name) + (n.warm ? " · 热身组" : " · 第 " + n.setNo + " 组 / 共 " + n.setTotal + " 组");
+}
+/* 训练模式：已完成组回看/修改面板 */
+function woDonePanelHTML() {
+  const names = Object.keys(WO.results || {}).filter(n => (WO.results[n] || []).length);
+  if (!names.length) return `<div class="wo-rx">还没有完成的组</div>`;
+  let h = `<div style="margin-top:6px">`;
+  for (const n of names) {
+    const ex = EX_MAP[n];
+    h += `<div class="wo-set" style="font-size:15px;text-align:left;margin-top:12px">${esc(dispName(n))}</div>`;
+    WO.results[n].forEach((s, i) => {
+      h += `<div class="wo-inputs" style="margin-bottom:6px;justify-content:flex-start">
+        <span style="align-self:center;color:#adb5bd;font-size:13px;min-width:44px">第 ${i + 1} 组</span>
+        ${ex && ex.type === "w" ? `<div><label>kg</label><input type="number" step="0.5" value="${s.w || ""}" onchange="woEditResult('${esc(n)}', ${i}, 'w', this.value)"></div>` : ""}
+        <div><label>${ex && ex.type === "t" ? "秒" : "次"}</label><input type="number" value="${s.r || ""}" onchange="woEditResult('${esc(n)}', ${i}, 'r', this.value)"></div>
+        <button style="align-self:flex-end;min-height:48px;padding:8px 12px;border-radius:10px;background:#2b2f36;color:#f1f3f5" onclick="woDelResult('${esc(n)}', ${i})">删</button>
+      </div>`;
+    });
+  }
+  return h + `</div>`;
+}
+
 /* 某动作某块组数的处方行 */
 function prescriptionLines(ex, setsCount) {
   const grads = gradientFor(setsCount);
-  const ww = S.exWeights[ex.name];
+  const ww = effWW(ex.name);
   return grads.map((gr, i) => {
     let main;
     if (ex.type === "t") main = "坚持 " + (gr.repMid * 5) + " 秒";           // 计时：按秒
     else if (ex.type === "b") main = gr.reps + " 次";                        // 自重：按次数
     else if (ww) { const lo = roundHalf(ww * gr.lo), hi = roundHalf(ww * gr.hi); main = (lo === hi ? lo : lo + "–" + hi) + " kg × " + gr.reps + " 次"; }
     else main = gr.pct + "（占工作重量）× " + gr.reps + " 次";
-    return { idx: i + 1, pct: gr.pct, reps: gr.reps, repMid: gr.repMid, main, tempo: ex.type === "t" ? "" : "离心 2 秒 · 一组约 30–40 秒" };
+    return { idx: i + 1, pct: gr.pct, reps: gr.reps, repMid: gr.repMid, main, kg: (ww && ex.type === "w") ? roundHalf(ww * (gr.lo + gr.hi) / 2) : null, tempo: (i === 0 && ex.type !== "t") ? "离心 2 秒 · 一组约 30–40 秒" : "" };
   });
 }
 /* 热身组：复合负重动作在梯度前加 1–2 组递增热身，不计入容量组数 */
 function warmupLines(ex) {
   if (ex.type !== "w" || !ex.compound) return [];
-  const ww = S.exWeights[ex.name];
-  const mk = (pct, lo, reps) => ({ main: ww ? (roundHalf(ww * lo) + " kg × " + reps + " 次") : (pct + "（占工作重量）× " + reps + " 次"), warm: true, repMid: reps, pctVal: lo });
+  const ww = effWW(ex.name);
+  const mk = (pct, lo, reps) => ({ main: ww ? (roundHalf(ww * lo) + " kg × " + reps + " 次") : (pct + "（占工作重量）× " + reps + " 次"), warm: true, repMid: reps, pctVal: lo, kg: ww ? roundHalf(ww * lo) : null });
   return [mk("40%", 0.4, 10), mk("60%", 0.6, 6)];
 }
 /* 同模式备选（器械替换用） */
@@ -969,7 +1165,7 @@ function thisWeekTrainDays() {
 function woKey() { return "capPlannerWO_" + (S.user ? S.user.uid : "guest"); }
 function saveWOState() {
   if (!WO) return;
-  try { localStorage.setItem(woKey(), JSON.stringify({ dayIdx: WO.dayIdx, factor: WO.factor, results: WO.results, fatigueByPos: WO.fatigueByPos, pos: WO.phase === "rest" ? WO.pos + 1 : WO.pos, startedAt: WO.startedAt, date: todayStr() })); } catch (e) {}
+  try { localStorage.setItem(woKey(), JSON.stringify({ dayIdx: WO.dayIdx, factor: WO.factor, results: WO.results, fatigueByPos: WO.fatigueByPos, fatigueByName: WO.fatigueByName || {}, phase: WO.phase, fatigueFor: WO.fatigueFor || null, pos: WO.phase === "rest" ? WO.pos + 1 : WO.pos, startedAt: WO.startedAt, date: todayStr() })); } catch (e) {}
 }
 function loadWOState() {
   try {
@@ -1099,7 +1295,11 @@ function nextTrainIdx(plan) {
   return 0;
 }
 function rxSummary(ex, sets) {
-  return sets + " 组 · " + prescriptionLines(ex, sets).map(l => l.main).join(" / ");
+  const lines = prescriptionLines(ex, sets);
+  if (ex.type === "t") return sets + " 组 · " + lines.map(l => (l.repMid * 5) + " 秒").join(" / ");
+  const reps = lines.map(l => l.reps).join(" / ");
+  const ww = effWW(ex.name);
+  return sets + " 组 · " + reps + " 次" + (ex.type === "w" && ww ? " · 约 " + ww + " kg" : "");
 }
 function toggleDay(di) {
   const plan = buildPlan();
@@ -1113,63 +1313,24 @@ function toggleSettings() { S.settingsOpen = !S.settingsOpen; render(); }
 
 function planView() {
   const p = S.profile, plan = buildPlan(); S.planCache = plan;
-  const tip = dailyTip();
   const nextIdx = nextTrainIdx(plan);
   const openDi = S.openDay === -1 ? nextIdx : S.openDay;
-  let h = "";
-  h += `<div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 14px"><div>${summaryLine()}</div></div>`;
   const dayTotals = plan.days.map(d => d.totalSets);
   const dMin = Math.min(...dayTotals), dMax = Math.max(...dayTotals);
-  h += `<div class="big3">
-    <div class="num-card"><div class="num">${plan.actualTotal}<small> 组</small></div><div class="lab">本周实际总组数</div></div>
-    <div class="num-card"><div class="num">${dMin === dMax ? dMin : dMin + "–" + dMax}<small> 组</small></div><div class="lab">每日组数（实际）</div></div>
-    <div class="num-card"><div class="num">${p.days}<small> 天</small></div><div class="lab">训练天数</div></div></div>`;
-  h += `<p class="muted" style="margin:0 2px 12px">本周第 ${S.cycleWeek} 周 · 正弦波系数 ${waveArr(p)[(S.cycleWeek - 1) % 4]}%${p.fat === "低" ? "（低体脂：振幅已收窄、上限已下调）" : ""} · 每个肌群刚出现疲劳就换下一个，不练到力竭 <button class="btn ghost small" onclick="advanceWeek()">推进到下周</button></p>`;
-  if (plan.actualTotal < plan.weekTotal) h += `<p class="muted" style="margin:0 2px 12px">本周实际排 ${plan.actualTotal} 组（目标 ${plan.weekTotal} 组）：每日恢复上限、单次时长 ${p.sessionMinutes} 分钟和每次 ${p.groupsPerDay} 个肌群这几道上限共同决定了能排多少，超出的部分已削减。想排满可加天数、延长时间或增加每次肌群数。</p>`;
-  const savedWO = (S.user || !CONFIGURED) ? loadWOState() : null;
-  if (savedWO) { // 只要有暂存就给入口：哪怕只答了状态题、只做了热身组，续练也该找得回来
-    const doneN = Object.values(savedWO.results || {}).reduce((a, v) => a + v.length, 0);
-    h += `<div class="card" style="border-left:4px solid var(--accent)"><b>有未完成的训练</b><p class="muted" style="margin:4px 0 10px">第 ${(savedWO.dayIdx || 0) + 1} 天 · 已完成 ${doneN} 组（${esc(savedWO.date || "")}），刷新或退出不会丢。</p><div style="display:flex;gap:8px"><button class="btn" onclick="resumeWorkout()">继续训练</button><button class="btn ghost" onclick="discardWorkout()">放弃这次</button></div></div>`;
-  }
-  h += `<div class="card tip-card"><h3>💡 今日小知识 · ${esc(tip.t)}</h3><p style="font-size:14px">${esc(tip.b)}</p><p class="muted">—— ${esc(tip.s)} <a href="javascript:void(0)" onclick="goTab('method')">看全部知识 →</a></p></div>`;
-  plan.days.forEach((d, di) => {
-    if (di !== openDi) {
-      const groups = [...new Set(d.blocks.map(b => b.label || b.group))].join("、");
-      h += `<div class="card" style="padding-top:10px;padding-bottom:10px"><button class="day-row" onclick="toggleDay(${di})"><span class="t">第 ${d.day} 天</span><span class="sum">${di === nextIdx ? "下一次 · " : ""}${groups ? esc(groups) + " · " : ""}${d.totalSets} 组 · 约 ${d.minutes} 分钟</span><span class="chev">›</span></button></div>`;
-      return;
-    }
-    h += `<div class="card"><div class="day-head"><span class="t">第 ${d.day} 天${di === nextIdx ? '<span class="tag next">下一次训练</span>' : ""}</span><span class="muted">共 ${d.totalSets} 组 · 约 ${d.minutes} 分钟（含热身）</span></div>`;
-    if (!d.blocks.length) h += `<p class="muted" style="margin-top:8px">本日无安排（容量已按上限分配到其他天）</p>`;
-    const unitCnt = {};
-    for (const b of d.blocks) {
-      const uidx = unitCnt[b.unitId] = (unitCnt[b.unitId] || 0) + 1;
-      const key = di + "|" + b.ex.name;
-      const open = S.openEx === key;
-      h += `<div class="group-block"><div class="group-name">${esc(b.label || b.group)}${S.settings.imbalance[b.group] ? '<span class="tag">弱侧优先</span>' : ""} <span class="gs">${S.settings.goals[b.group] && S.settings.goals[b.group] !== "综合整体发展" ? esc(S.settings.goals[b.group]) + " · " : ""}${b.sets} 组</span></div>`;
-      h += `<button class="ex-line" onclick="toggleEx('${key}')"><span class="nm">${esc(dispName(b.ex.name))}${b.ex.lengthened ? '<span class="tag">拉长位</span>' : ""}</span><span class="rx">${esc(rxSummary(b.ex, b.sets))} · ${restLabel(b.ex)}</span><span class="chev">${open ? "▾" : "›"}</span></button>`;
-      if (open) {
-        h += `<div class="ex-box">`;
-        if (b.ex.type === "w") h += `<div style="margin-bottom:6px"><span class="muted">工作重量</span> <input class="ww-input" type="number" step="0.5" placeholder="kg" value="${S.exWeights[b.ex.name] || ""}" onchange="setExWeight('${esc(b.ex.name)}', this.value)"> kg <button class="btn ghost small" style="float:right" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}')">换个动作</button></div>`;
-        else h += `<div style="margin-bottom:6px;text-align:right"><button class="btn ghost small" onclick="swapExercise(${di}, '${esc(b.unitId)}', ${uidx}, '${esc(b.ex.name)}')">换个动作</button></div>`;
-        for (const wm of warmupLines(b.ex)) h += `<div class="set-line" style="color:#9aa0a6">热身 · ${esc(wm.main)}（不计组数）</div>`;
-        for (const ln of prescriptionLines(b.ex, b.sets)) h += `<div class="set-line">第 ${ln.idx} 组 · <b>${esc(ln.main)}</b>${ln.tempo ? ` <span class="muted">${esc(ln.tempo)}</span>` : ""}</div>`;
-        if (b.ex.type === "w" && !S.exWeights[b.ex.name]) h += `<p class="muted" style="margin-top:2px">处方百分比均以你的「工作重量」为基准，不是 1RM。填上工作重量后这里会直接换算成公斤。</p>`;
-        h += `<button class="link-btn" onclick="showExDetail('${esc(b.ex.name)}')">看示范图和重点提醒 →</button>`;
-        h += `</div>`;
-      }
-      h += `</div>`;
-    }
-    h += `<button class="btn" style="width:100%;padding:13px;margin-top:16px" onclick="startWorkout(${di})">▶ 开始锻炼（第 ${d.day} 天）</button>`;
-    h += `<div style="text-align:center;margin-top:6px"><button class="link-btn" onclick="openDayRec(${di})">${REC && REC.di === di ? "收起补录" : "补录 / 修改这一天的记录"}</button></div>`;
-    if (REC && REC.di === di) h += dayRecHTML(di);
-    h += `</div>`;
-  });
-  h += `<div class="card"><h3>休息日</h3><p class="muted">本周其余 ${7 - p.days} 天休息。睡够 7–9 小时，蛋白质照饮食页休息日目标吃，恢复好了下周才有资格上量。</p><p class="muted" style="margin-top:6px">补水参考：约 ${Math.round(p.weight * 32 / 100) / 10} L/天（体重 × 约 32 ml 估算），出汗多再加。</p></div>`;
-  h += `<div class="card" style="padding-top:10px;padding-bottom:10px"><button class="fold-head" onclick="toggleSettings()"><span class="t">计划设置</span><span class="chev">${S.settingsOpen ? "▾" : "›"}</span></button>${S.settingsOpen ? "" : `<p class="muted">肌群权重与级别、分段与弱侧、隐私、改密码、数据导出都在这里</p>`}</div>`;
-  if (S.settingsOpen) h += settingsView();
+  let h = `<div style="margin:0 2px 8px">${summaryLineSlim()}</div>`;
+  h += `<p style="font-size:15px;margin:0 2px 12px">本周 <b class="accent">${plan.actualTotal} 组</b> · 每天 ${dMin === dMax ? dMin : dMin + "–" + dMax} 组 · 练 ${p.days} 天</p>`;
+  h += waveLineHTML();
+  h += shortfallLine(plan);
+  h += resumeBannerHTML();
+  plan.days.forEach((d, di) => { h += di === openDi ? dayCardHTML(d, di, plan, { startTop: true }) : dayRowHTML(d, di, nextIdx); });
+  h += tipCardHTML();
+  h += restCardHTML();
+  h += `<div class="card" style="padding-top:10px;padding-bottom:10px"><button class="fold-head" onclick="toggleSettings()"><span class="t">计划设置</span><span class="chev">${S.settingsOpen ? "▾" : "›"}</span></button>${S.settingsOpen ? "" : `<p class="muted">肌群权重与级别、分段与弱侧、隐私、数据导出</p>`}</div>`;
+  if (S.settingsOpen) h += settingsPlanHTML();
+  h += `<div class="card" style="padding-top:10px;padding-bottom:10px"><button class="fold-head" onclick="toggleAccount()"><span class="t">账号</span><span class="chev">${S.accountOpen ? "▾" : "›"}</span></button>${S.accountOpen ? "" : `<p class="muted">改密码在这里</p>`}</div>`;
+  if (S.accountOpen) h += settingsAccountHTML() || `<div class="card"><p class="muted">本地预览模式，没有账号。</p></div>`;
   return h;
 }
-
 function advanceWeek() { S.cycleWeek = S.cycleWeek % 4 + 1; persistUserData(); render(); }
 function setExWeight(name, v) {
   const n = parseFloat(v);
@@ -1178,9 +1339,10 @@ function setExWeight(name, v) {
 }
 
 /* ---------- 调计划 ---------- */
-function settingsView() {
+function settingsPlanHTML() {
   const st = S.settings, plan = buildPlan();
-  let h = `<p class="muted" style="margin:0 2px 12px">权重决定组数，级别决定顺序（一级排在每天最前面），改完自动重新排课。</p>`;
+  let h = `<p class="muted" style="margin:0 2px 12px">权重决定组数，级别决定顺序（一级排在每天最前面），改完自动重新排课。</p>
+  <p class="muted" style="margin:0 2px 12px">「工作重量」= 某个动作你能标准完成约 12 次的重量。日卡和训练里的处方百分比都按它换算，不是 1RM；在日卡每个动作的展开区填一次，就会自动带入它的全部热身组和工作组。</p>`;
   for (const g of GROUPS) {
     h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
       <b style="font-size:16px">${g}</b>
@@ -1202,8 +1364,12 @@ function settingsView() {
       <label class="muted"><input type="checkbox" ${st.privacy.training ? "checked" : ""} onchange="stPrivacy('training', this.checked)"> 正在练状态</label>
       <label class="muted"><input type="checkbox" ${st.privacy.lastDate ? "checked" : ""} onchange="stPrivacy('lastDate', this.checked)"> 最近训练日</label>
     </div></div>`;
-  if (S.user && CONFIGURED) {
-    h += `<div class="card"><h3>账号</h3>
+  h += `<div class="card"><h3>数据导出</h3><p class="muted" style="margin-bottom:10px">把问卷、设置、动作重量和全部记录导成文件存档，换设备时也能留底。</p><div class="row2"><button class="btn ghost" onclick="exportData('json')">导出数据 JSON</button><button class="btn ghost" onclick="exportData('csv')">导出数据 CSV</button></div></div>`;
+  return h;
+}
+function settingsAccountHTML() {
+  if (!(S.user && CONFIGURED)) return "";
+  let h = `<div class="card"><h3>账号</h3>
     <p class="muted" style="margin-bottom:8px">当前名字：${esc(S.user.nickname || "")}。改密码只换进入用的密码，你的问卷、计划和记录都不受影响。</p>
     ${S.pwdOpen ? `<div class="field"><label>旧密码</label><input type="password" id="cpOld" placeholder="现在的密码" autocomplete="current-password"></div>
     <div class="field"><label>新密码</label><input type="password" id="cpNew" placeholder="至少 6 位" autocomplete="new-password"></div>
@@ -1212,10 +1378,9 @@ function settingsView() {
     <div style="display:flex;gap:8px"><button class="btn" id="cpBtn" onclick="doChangePassword()">确认修改</button><button class="btn ghost" onclick="togglePwdForm(false)">取消</button></div>`
       : `<button class="btn ghost" onclick="togglePwdForm(true)">修改密码</button>`}
     </div>`;
-  }
-  h += `<div class="card"><h3>数据导出</h3><p class="muted" style="margin-bottom:10px">把问卷、设置、动作重量和全部记录导成文件存档，换设备时也能留底。</p><div class="row2"><button class="btn ghost" onclick="exportData('json')">导出数据 JSON</button><button class="btn ghost" onclick="exportData('csv')">导出数据 CSV</button></div></div>`;
   return h;
 }
+function settingsView() { return settingsPlanHTML() + settingsAccountHTML(); }
 function togglePwdForm(open) { S.pwdOpen = open; render(); }
 function normPct(g) { // 权重归一化后的实际占比（全部肌群合计 100%）
   const sum = GROUPS.reduce((a, x) => a + (S.settings.weights[x] || 0), 0) || 1;
@@ -1440,27 +1605,28 @@ function dayRecHTML(di) {
   let h = `<div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:15px">补录 / 修改记录</b>
     <span class="muted">日期 <input type="text" style="width:106px;min-height:34px;padding:4px 7px;border:1px solid var(--field-line);border-radius:8px;background:#fff" value="${REC.date}" onchange="recDate(this.value)"></span></div>
-    <p class="muted" style="margin-top:4px">${existing ? "这一天已有保存的记录，下面是回填的内容，改完点保存即可覆盖。" : "这一天还没有记录，表单是空白的，只填你真实做到的；偷懒可以直接勾「按处方完成」。"}</p>`;
+    <p class="muted" style="margin-top:4px">${existing ? "这一天已有保存的记录，下面是回填的内容，改完点保存即可覆盖。" : "这一天还没有记录，表单是空白的，只填你真实做到的；整天照处方练的可以直接勾「按处方完成」。"}</p>
+    <div class="sticky-save"><button class="btn" style="flex:1;padding:11px" onclick="saveRecord()">保存记录</button>${existing ? `<button class="btn ghost" style="padding:11px" onclick="clearRecord()">清除当天</button>` : ""}</div>`;
   for (const b of day.blocks) {
     const dr = REC.draft[b.ex.name]; if (!dr) continue;
     const rx = prescriptionLines(b.ex, b.sets);
-    h += `<div style="margin-top:14px"><div class="group-name">${esc(b.label || b.group)} · ${esc(b.ex.name)}${b.ex.lengthened ? '<span class="tag">拉长位</span>' : ""}</div>
-      <label class="muted"><input type="checkbox" ${dr.useRx ? "checked" : ""} onchange="recUseRx('${esc(b.ex.name)}', this.checked)"> 按处方完成（${rx.map(r => r.main).join(" / ")}）</label>
-      <div style="margin-top:6px"><span class="muted">这个动作练完的疲劳感：</span> ${[["轻松", 1], ["适中", 2], ["吃力", 3]].map(([t, v]) => `<button class="btn ${dr.fatigue === v ? "" : "ghost"} small" onclick="recFatigue('${esc(b.ex.name)}', ${v})">${t}</button>`).join(" ")}</div>`;
+    h += `<div style="margin-top:12px"><div class="group-name" style="font-size:14px">${esc(b.label || b.group)} · ${esc(dispName(b.ex.name))}${b.ex.lengthened ? '<span class="tag">拉长位</span>' : ""}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
+      <label class="muted"><input type="checkbox" ${dr.useRx ? "checked" : ""} onchange="recUseRx('${esc(b.ex.name)}', this.checked)"> 按处方完成</label>
+      <span class="muted">疲劳感：</span>${[["轻松", 1], ["适中", 2], ["吃力", 3]].map(([t, v]) => `<button class="btn ${dr.fatigue === v ? "" : "ghost"} small" onclick="recFatigue('${esc(b.ex.name)}', ${v})">${t}</button>`).join(" ")}</div>`;
     if (!dr.useRx) {
+      h += `<table class="rec-table"><tr><th>组</th><th>处方</th>${b.ex.type === "w" ? "<th>kg</th>" : ""}<th>${b.ex.type === "t" ? "秒" : "次"}</th><th></th></tr>`;
       dr.sets.forEach((s, si) => {
-        h += `<div class="log-set"><span class="ls-lab">第 ${si + 1} 组 · 处方 ${esc(rx[Math.min(si, rx.length - 1)].main)}</span><span class="ls-ins">
-          ${b.ex.type === "w" ? `<input type="number" step="0.5" placeholder="kg" value="${s.w}" oninput="recSetVal('${esc(b.ex.name)}', ${si}, 'w', this.value)">` : ""}
-          <input type="number" placeholder="${b.ex.type === "t" ? "秒" : "次"}" value="${s.r}" oninput="recSetVal('${esc(b.ex.name)}', ${si}, 'r', this.value)">
-          <button class="btn ghost small" onclick="recDelSet('${esc(b.ex.name)}', ${si})">删</button></span></div>`;
+        h += `<tr><td>${si + 1}</td><td class="rx">${esc(rx[Math.min(si, rx.length - 1)].main)}</td>
+          ${b.ex.type === "w" ? `<td><input type="number" step="0.5" placeholder="kg" value="${s.w}" oninput="recSetVal('${esc(b.ex.name)}', ${si}, 'w', this.value)"></td>` : ""}
+          <td><input type="number" placeholder="${b.ex.type === "t" ? "秒" : "次"}" value="${s.r}" oninput="recSetVal('${esc(b.ex.name)}', ${si}, 'r', this.value)"></td>
+          <td><button class="btn ghost small" onclick="recDelSet('${esc(b.ex.name)}', ${si})">删</button></td></tr>`;
       });
-      h += `<button class="btn ghost small" onclick="recAddSet('${esc(b.ex.name)}')">+ 加一组</button>`;
+      h += `</table><button class="btn ghost small" style="margin-top:6px" onclick="recAddSet('${esc(b.ex.name)}')">+ 加一组</button>`;
     }
     h += `</div>`;
   }
-  h += `<div class="row2" style="margin-top:14px"><button class="btn" style="padding:12px" onclick="saveRecord()">保存记录</button>
-    ${existing ? `<button class="btn ghost" style="padding:12px" onclick="clearRecord()">清除当天记录</button>` : ""}</div></div>`;
-  return h;
+  return h + `</div>`;
 }
 function recDate(v) { if (!validDateStr(v)) { alert("日期格式不对，要像 2026-12-09 这样写"); render(); return; } REC.date = v; buildRecDraft(); render(); }
 function recUseRx(n, v) { REC.draft[n].useRx = v; render(); }
@@ -1773,7 +1939,7 @@ function buildQueue(dayIdx, factor) {
   const day = plan.days[dayIdx];
   let queue = [];
   for (const b of day.blocks) {
-    for (const wm of warmupLines(b.ex)) queue.push({ ex: b.ex, group: b.group, warm: true, line: { main: wm.main, pct: "热身", tempo: "", repMid: wm.repMid, pctVal: wm.pctVal } });
+    for (const wm of warmupLines(b.ex)) queue.push({ ex: b.ex, group: b.group, warm: true, line: { main: wm.main, pct: "热身", tempo: "", repMid: wm.repMid, pctVal: wm.pctVal, kg: wm.kg != null ? wm.kg : null } });
     prescriptionLines(b.ex, b.sets).forEach((ln, i) => queue.push({ ex: b.ex, group: b.group, setNo: i + 1, setTotal: b.sets, line: ln }));
   }
   if (factor < 1) { // 状态差：当天容量打八折——从组数多的动作末尾抽组，每动作至少留 2 组
@@ -1798,7 +1964,7 @@ function buildQueue(dayIdx, factor) {
 function startWorkout(dayIdx) {
   const plan = buildPlan(); if (!plan) return;
   if (!plan.days[dayIdx].blocks.length) { alert("这一天没有安排"); return; }
-  WO = { dayIdx, queue: [], pos: 0, phase: "pre", restLeft: 0, timer: null, results: {}, fatigueByPos: {}, factor: 1, startedAt: 0 };
+  WO = { dayIdx, queue: [], pos: 0, phase: "pre", restLeft: 0, timer: null, results: {}, fatigueByPos: {}, fatigueByName: {}, fatigueFor: null, lastSkip: null, showDone: false, factor: 1, startedAt: 0 };
   document.getElementById("workoutOverlay").classList.remove("hidden");
   setPresence(true);
   renderWorkout();
@@ -1816,8 +1982,11 @@ function beginWorkout(state) {
 function resumeWorkout() {
   const saved = loadWOState(); if (!saved) return;
   const plan = buildPlan(); if (!plan || !plan.days[saved.dayIdx]) { clearWOState(); render(); return; }
-  WO = { dayIdx: saved.dayIdx, queue: buildQueue(saved.dayIdx, saved.factor || 1), pos: saved.pos || 0, phase: "do", restLeft: 0, timer: null, results: saved.results || {}, fatigueByPos: saved.fatigueByPos || {}, factor: saved.factor || 1, startedAt: saved.startedAt || Date.now() };
-  if (WO.pos >= WO.queue.length) { clearWOState(); WO = null; render(); return; }
+  const queue = buildQueue(saved.dayIdx, saved.factor || 1);
+  const fbn = saved.fatigueByName || {};
+  if (!saved.fatigueByName && saved.fatigueByPos) queue.forEach((q, i) => { if (!q.warm && saved.fatigueByPos[i]) fbn[q.ex.name] = saved.fatigueByPos[i]; }); // 老暂存只有按位置的疲劳，换算成按动作
+  WO = { dayIdx: saved.dayIdx, queue, pos: saved.pos || 0, phase: saved.phase === "fatigue" ? "fatigue" : "do", fatigueFor: saved.fatigueFor || null, restLeft: 0, timer: null, results: saved.results || {}, fatigueByPos: saved.fatigueByPos || {}, fatigueByName: fbn, factor: saved.factor || 1, startedAt: saved.startedAt || Date.now(), lastSkip: null, showDone: false };
+  if (WO.phase === "do" && WO.pos >= WO.queue.length) { clearWOState(); WO = null; render(); return; }
   document.getElementById("workoutOverlay").classList.remove("hidden");
   setPresence(true);
   acquireWakeLock();
@@ -1839,56 +2008,120 @@ function renderWorkout() {
   if (!WO) { ov.classList.add("hidden"); return; }
   const plan = buildPlan();
   if (WO.phase === "pre") {
+    const total = buildQueue(WO.dayIdx, 1).filter(q => !q.warm).length;
+    const reduced = buildQueue(WO.dayIdx, 0.8).filter(q => !q.warm).length;
     ov.innerHTML = `<div class="wo-prog">第 ${plan.days[WO.dayIdx].day} 天 · 开始前先确认状态</div>
-      <div class="wo-ex" style="margin-top:48px">昨晚睡眠 / 今天精神怎么样？</div>
-      <div class="wo-rx">选「差」的话，今天容量自动打八折，少练一点、练好一点</div>
+      <div class="wo-ex" style="margin-top:48px">今天状态怎么样？</div>
+      <div class="wo-rx">状态差就少练一点、练好一点：减量 = 组数多的动作各去掉最后一组，每个动作至少留 2 组</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
-        <button class="wo-done" onclick="beginWorkout('好')">😀 好，正常练</button>
-        <button class="wo-done" style="background:#2b2f36" onclick="beginWorkout('一般')">😐 一般，正常练</button>
-        <button class="wo-done" style="background:#2b2f36" onclick="beginWorkout('差')">😪 差，容量打八折</button>
+        <button class="wo-done" onclick="beginWorkout('好')">😀 状态好 · 正常练（共 ${total} 组）</button>
+        <button class="wo-done" style="background:#2b2f36" onclick="beginWorkout('差')">😪 状态差 · 今天减量（${total} 组 → ${reduced} 组）</button>
       </div>
       <div class="wo-quit" onclick="quitWorkout()">取消</div>`;
     return;
   }
   const cur = WO.queue[WO.pos];
+  if (WO.phase === "fatigue") {
+    ov.innerHTML = `<div class="wo-prog">第 ${plan.days[WO.dayIdx].day} 天${WO.factor < 1 ? " · 今日减量" : ""}</div>
+      <div class="wo-ex">${esc(dispName(WO.fatigueFor || ""))}</div>
+      <div class="wo-set">这个动作练完了，感觉怎么样？</div>
+      <div class="wo-rx">每个动作只问一次，选一下，帮你判断下周该不该回落</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+        <button class="wo-done" style="background:#2b2f36" onclick="woFatiguePick(1)">轻松</button>
+        <button class="wo-done" style="background:#2b2f36" onclick="woFatiguePick(2)">适中</button>
+        <button class="wo-done" style="background:#2b2f36" onclick="woFatiguePick(3)">吃力</button>
+      </div>
+      <div class="wo-quit" onclick="quitWorkout()">退出训练（不保存）</div>`;
+    return;
+  }
   if (WO.phase === "do") {
     const isT = cur.ex.type === "t", isB = cur.ex.type === "b";
     const workTotal = WO.queue.filter(q => !q.warm).length;
     const workIdx = WO.queue.slice(0, WO.pos + 1).filter(q => !q.warm).length;
     const lastSets = WO.results[cur.ex.name] || [];
     const lastW = lastSets.length ? lastSets[lastSets.length - 1].w : null;
-    const defW = cur.warm
-      ? (S.exWeights[cur.ex.name] ? roundHalf(S.exWeights[cur.ex.name] * (cur.line.pctVal || 0.4)) : "")
-      : (lastW != null && lastW > 0 ? lastW : (S.exWeights[cur.ex.name] || ""));
-    ov.innerHTML = `<div class="wo-prog">${cur.warm ? "热身组（不计入工作组）" : `工作组 ${workIdx} / ${workTotal}`} · 第 ${plan.days[WO.dayIdx].day} 天${WO.factor < 1 ? " · 今日八折" : ""}</div>
+    const defW = cur.line.kg != null ? cur.line.kg : (lastW != null && lastW > 0 ? lastW : (effWW(cur.ex.name) || ""));
+    const firstOfEx = !WO.queue.slice(0, WO.pos).some(q => q.ex.name === cur.ex.name);
+    const doneN = Object.values(WO.results || {}).reduce((a, v) => a + v.length, 0);
+    ov.innerHTML = `<div class="wo-prog">${cur.warm ? "热身组（不计入工作组）" : `工作组 ${workIdx} / ${workTotal}`} · 第 ${plan.days[WO.dayIdx].day} 天${WO.factor < 1 ? " · 今日减量" : ""}</div>
       <div class="wo-ex">${esc(dispName(cur.ex.name))}</div>
       <div class="wo-set">${cur.warm ? "热身组（不计组数）" : `第 ${cur.setNo} 组 / 共 ${cur.setTotal} 组`}${cur.ex.lengthened ? " · 拉长位" : ""}</div>
-      <div class="wo-rx">处方：${esc(cur.line.main)}${cur.warm ? "" : `（${esc(cur.line.pct)} · 占工作重量）`}${cur.line.tempo ? "<br>" + esc(cur.line.tempo) : ""}</div>
+      <div class="wo-rx">处方：${esc(cur.line.main)}${cur.line.tempo ? "<br>" + esc(cur.line.tempo) : ""}</div>
+      ${firstOfEx && cur.ex.type === "w" ? `<div class="wo-inputs" style="margin-bottom:2px"><div><label>这个动作的工作重量 kg（全部组按它换算）</label><input type="number" step="0.5" id="woWW" value="${effWW(cur.ex.name) || ""}" placeholder="kg" onchange="woSetWW('${esc(cur.ex.name)}', this.value)"></div></div>` : ""}
       <div class="wo-inputs">
         ${isT || isB ? "" : `<div><label>实际重量 kg</label><input type="number" step="0.5" id="woW" value="${defW}"></div>`}
         <div><label>${isT ? "实际秒数" : "实际次数"}</label><input type="number" id="woR" value="${cur.line.repMid || ""}"></div>
       </div>
-      <button class="wo-done" onclick="woCompleteSet()">${cur.warm ? "✓ 热身完成，下一组" : "✓ 完成这组，开始休息"}</button>
-      <div class="wo-row"><button onclick="woSkipExercise()">跳过这个动作</button><button onclick="homeFromWorkout()">返回主页（进度保留）</button></div>
+      <button class="wo-done" onclick="woCompleteSet()">${cur.warm ? "✓ 热身完成，下一组" : "✓ 完成这组"}</button>
+      <div class="wo-row"><button onclick="woSkipSet()">${cur.warm ? "跳过热身" : "跳过本组"}</button><button onclick="woSkipExercise()">跳过整个动作</button></div>
+      <div class="wo-row">${WO.lastSkip ? `<button onclick="woUndoSkip()">↩ 撤销刚才的跳过</button>` : ""}<button onclick="woToggleDone()">已完成 ${doneN} 组 · 查看/修改</button><button onclick="homeFromWorkout()">返回主页（进度保留）</button></div>
+      ${WO.showDone ? woDonePanelHTML() : ""}
+      <div class="wo-set" style="font-size:14px;color:#adb5bd;margin-top:12px">下一组：${esc(woNextLabel(WO.pos + 1))}</div>
       <div class="wo-quit" onclick="quitWorkout()">退出训练（不保存）</div>`;
   } else {
     const doneEx = WO.queue[WO.pos].ex;
-    const fv = WO.fatigueByPos[WO.pos] || 0;
+    const doneN = Object.values(WO.results || {}).reduce((a, v) => a + v.length, 0);
     ov.innerHTML = `<div class="wo-prog">休息中 · 还剩 ${WO.queue.slice(WO.pos + 1).filter(q => !q.warm).length} 个工作组</div>
       <div class="wo-timer">${WO.restLeft}<span style="font-size:26px;color:#adb5bd"> 秒</span></div>
       <div class="wo-set" style="color:#ced4da;font-size:15px">${esc(restNote(doneEx))}</div>
-      <div class="wo-set">下一组：${esc(WO.queue[WO.pos + 1] ? dispName(WO.queue[WO.pos + 1].ex.name) : "")} ${WO.queue[WO.pos + 1] && !WO.queue[WO.pos + 1].warm ? "第 " + WO.queue[WO.pos + 1].setNo + " 组" : "(热身)"}</div>
-      <div class="wo-rx" style="margin-top:16px">刚才这个动作的疲劳感（选一下，帮你判断下周该不该回落）</div>
-      <div class="wo-row" style="margin-top:0">${[["轻松", 1], ["适中", 2], ["吃力", 3]].map(([t, v]) => `<button style="${fv === v ? "background:#e8590c;color:#fff" : ""}" onclick="woFatigue(${v})">${t}</button>`).join("")}</div>
-      <div class="wo-row"><button onclick="woRestAdd()">+30 秒</button><button onclick="woRestSkip()">跳过休息</button></div>
-      <div class="wo-row"><button onclick="homeFromWorkout()">返回主页（进度保留）</button></div>
+      <div class="wo-set">下一组：${esc(woNextLabel(WO.pos + 1))}</div>
+      <div class="wo-row"><button onclick="woRestAdjust(-15)">−15 秒</button><button onclick="woRestAdjust(15)">+15 秒</button><button onclick="woRestSet(30)">改成 30 秒</button><button onclick="woRestSkip()">跳过休息</button></div>
+      <div class="wo-row"><button onclick="woToggleDone()">已完成 ${doneN} 组 · 查看/修改</button><button onclick="homeFromWorkout()">返回主页（进度保留）</button></div>
+      ${WO.showDone ? woDonePanelHTML() : ""}
       <div class="wo-quit" onclick="quitWorkout()">退出训练（不保存）</div>`;
   }
 }
-function woFatigue(v) { // 疲劳自评按组记录，每组默认不预选
-  WO.fatigueByPos[WO.pos] = v;
+function woFatiguePick(v) { // 疲劳自评：每个动作只在它最后一组后问一次
+  if (WO.fatigueFor) (WO.fatigueByName = WO.fatigueByName || {})[WO.fatigueFor] = v;
+  WO.fatigueFor = null;
   saveWOState();
+  if (WO.pos >= WO.queue.length - 1) { finishWorkout(); return; }
+  enterRest();
+}
+function enterRest() {
+  const cur = WO.queue[WO.pos];
+  WO.phase = "rest";
+  WO.restLeft = restSeconds(cur.ex);
+  saveWOState(); // 休息相的恢复点指向下一组，刷新不会重做刚完成的组
   renderWorkout();
+  clearInterval(WO.timer);
+  WO.timer = setInterval(() => {
+    WO.restLeft--;
+    if (WO.restLeft <= 0) { woRestSkip(); return; }
+    const t = document.querySelector("#workoutOverlay .wo-timer");
+    if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>';
+  }, 1000);
+}
+function woSetWW(name, v) { // 训练中改工作重量：存下并按新重量重算全程处方
+  const n = parseFloat(v);
+  if (n > 0) S.exWeights[name] = n; else delete S.exWeights[name];
+  persistUserData();
+  WO.queue = buildQueue(WO.dayIdx, WO.factor);
+  renderWorkout();
+}
+function woSkipSet() { // 跳过热身 / 跳过本组：不确认，误触可撤销
+  WO.lastSkip = { pos: WO.pos };
+  saveWOState();
+  if (WO.pos >= WO.queue.length - 1) { finishWorkout(); return; }
+  WO.pos++; WO.phase = "do"; saveWOState(); renderWorkout();
+}
+function woUndoSkip() {
+  if (!WO.lastSkip) return;
+  WO.pos = WO.lastSkip.pos; WO.lastSkip = null; WO.phase = "do";
+  saveWOState(); renderWorkout();
+}
+function woRestAdjust(d) { WO.restLeft = Math.max(0, WO.restLeft + d); const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>'; }
+function woRestSet(sec) { WO.restLeft = sec; const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>'; }
+function woToggleDone() { WO.showDone = !WO.showDone; renderWorkout(); }
+function woEditResult(name, i, k, v) { // 训练中回看并修改已完成的组
+  const s = (WO.results[name] || [])[i]; if (!s) return;
+  const n = parseFloat(v); s[k] = isNaN(n) ? 0 : n;
+  if (k === "w") s.noWeight = !(s.w > 0);
+  saveWOState();
+}
+function woDelResult(name, i) {
+  (WO.results[name] || []).splice(i, 1);
+  saveWOState(); renderWorkout();
 }
 function woCompleteSet() {
   const cur = WO.queue[WO.pos];
@@ -1906,20 +2139,17 @@ function woCompleteSet() {
     }
     (WO.results[cur.ex.name] = WO.results[cur.ex.name] || []).push({ w, r, noWeight });
   }
+  WO.lastSkip = null;
   saveWOState();
+  if (cur.warm) {
+    if (WO.pos >= WO.queue.length - 1) { finishWorkout(); return; }
+    WO.pos++; WO.phase = "do"; saveWOState(); renderWorkout(); return;
+  }
+  const nxt = WO.queue[WO.pos + 1];
+  const lastOfEx = !nxt || nxt.ex.name !== cur.ex.name;
+  if (lastOfEx && (WO.results[cur.ex.name] || []).length) { WO.phase = "fatigue"; WO.fatigueFor = cur.ex.name; saveWOState(); renderWorkout(); return; } // 这个动作的最后一组：先问一次疲劳感
   if (WO.pos >= WO.queue.length - 1) { finishWorkout(); return; }
-  if (cur.warm) { WO.pos++; WO.phase = "do"; saveWOState(); renderWorkout(); return; }
-  WO.phase = "rest";
-  WO.restLeft = restSeconds(cur.ex);
-  saveWOState(); // 切到休息相后再存一次，恢复点指向下一组，刷新不会重做刚完成的组
-  renderWorkout();
-  clearInterval(WO.timer);
-  WO.timer = setInterval(() => {
-    WO.restLeft--;
-    if (WO.restLeft <= 0) { woRestSkip(); return; }
-    const t = document.querySelector("#workoutOverlay .wo-timer");
-    if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>';
-  }, 1000);
+  enterRest();
 }
 function woRestAdd() { WO.restLeft += 30; const t = document.querySelector("#workoutOverlay .wo-timer"); if (t) t.innerHTML = WO.restLeft + '<span style="font-size:26px;color:#adb5bd"> 秒</span>'; }
 function woRestSkip() {
@@ -1929,8 +2159,10 @@ function woRestSkip() {
   saveWOState();
   renderWorkout();
 }
-function woSkipExercise() {
+function woSkipExercise() { // 跳过整个动作：要确认，误触可撤销
   const name = WO.queue[WO.pos].ex.name;
+  if (!confirm("跳过整个动作「" + dispName(name) + "」？点错了之后可以撤销")) return;
+  WO.lastSkip = { pos: WO.pos };
   while (WO.pos < WO.queue.length && WO.queue[WO.pos].ex.name === name) WO.pos++;
   saveWOState();
   if (WO.pos >= WO.queue.length) { finishWorkout(); return; }
@@ -1942,26 +2174,21 @@ function finishWorkout() {
   releaseWakeLock();
   const plan = buildPlan();
   const day = plan.days[WO.dayIdx];
-  const entries = Object.keys(WO.results).map(n => {
-    let fat = 0;
-    WO.queue.forEach((q, i) => { if (!q.warm && q.ex.name === n && WO.fatigueByPos[i]) fat = WO.fatigueByPos[i]; });
-    return { name: n, sets: WO.results[n].filter(s2 => s2.r > 0), fatigue: fat };
-  }).filter(e => e.sets.length);
+  const entries = Object.keys(WO.results).map(n => ({ name: n, sets: WO.results[n].filter(s2 => s2.r > 0), fatigue: (WO.fatigueByName || {})[n] || 0 })).filter(e => e.sets.length);
   const doneSets = entries.reduce((a, e) => a + e.sets.length, 0);
   S.logs[todayStr()] = { dayIdx: WO.dayIdx, snapshot: { totalSets: day.totalSets }, entries, savedAt: Date.now() };
   persistUserData(); updatePublicProfile(); setPresence(false);
   if (S.user && FB.db && S.settings.privacy.lastDate) FB.db.ref("profiles/" + S.user.uid).update({ lastFinish: Date.now() }).catch(() => {});
   const dc = dietCalc(S.profile, "train");
   const snack = dc ? Math.round(dc.carbs * 0.4) : 0;
-  const elapsedMin = WO.startedAt ? Math.max(1, Math.round((Date.now() - WO.startedAt) / 60000)) : day.minutes;
-  const water = Math.max(200, Math.round(elapsedMin * 12 / 50) * 50);
+  const waterDay = S.profile ? Math.round(S.profile.weight * 32 / 100) * 100 : 2000;
   const ov = document.getElementById("workoutOverlay");
   ov.innerHTML = `<div class="wo-ex" style="margin-top:60px">🎉 练完了</div>
-    <div class="wo-rx">本次完成 ${doneSets} / ${day.totalSets} 组 · 完成率 ${day.totalSets ? Math.round(doneSets / day.totalSets * 100) : 100}%<br>已自动存为今天的记录，去数据页看分析。<br><br>🍚 加餐参考：今天碳水目标约 ${dc ? dc.carbs : "—"} g，练后这一餐补约 ${snack} g 碳水（一碗米饭 + 一根香蕉差不多），蛋白质别落下。<br>💧 补水参考：约 ${water} ml（按实际训练时长 ${elapsedMin} 分钟估算），分次慢慢喝。</div>
+    <div class="wo-rx">本次完成 ${doneSets} / ${day.totalSets} 组 · 完成率 ${day.totalSets ? Math.round(doneSets / day.totalSets * 100) : 100}%<br>已自动存为今天的记录，回到训练页的日卡上就能看到这次的重量和次数。<br><br>🍚 加餐参考：今天碳水目标约 ${dc ? dc.carbs : "—"} g，练后这一餐补约 ${snack} g 碳水（一碗米饭 + 一根香蕉差不多），蛋白质别落下。<br>💧 补水参考：全天约 ${waterDay} ml（按体重 ${S.profile ? S.profile.weight : "—"} kg × 约 32 ml 估算），练后先补 500 ml 左右，分次慢慢喝。</div>
     <button class="wo-done" onclick="closeWorkout()">完成</button>`;
   WO = null;
 }
-function closeWorkout() { clearWOState(); releaseWakeLock(); document.getElementById("workoutOverlay").classList.add("hidden"); S.tab = "data"; render(); }
+function closeWorkout() { clearWOState(); releaseWakeLock(); document.getElementById("workoutOverlay").classList.add("hidden"); S.tab = "plan"; render(); }
 function quitWorkout() {
   if (WO && WO.timer) clearInterval(WO.timer);
   WO = null; clearWOState(); setPresence(false); releaseWakeLock();
