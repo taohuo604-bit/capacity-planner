@@ -6,142 +6,175 @@
 <title>容量切割排课器</title>
 <style>
 /* ============================================================
-   视觉系统：简洁扁平 · 一个强调色 · 三档字号 · 统一间距
-   强调色 accent / 墨色 ink / 次级灰 sub / 辅助灰 faint / 线 line
+   视觉系统：深墨 + 暖橙 + 浅暖灰 · 柔和阴影 · 大圆角 · 系统字体
+   顶栏/底栏深墨色，页面浅暖灰底，卡片白色大圆角带柔和阴影，
+   暖橙为唯一强调色；不花哨，但要有正经产品的质感
    ============================================================ */
 :root{
   --accent:#e8590c;
-  --ink:#1c1e21;
-  --sub:#5f666d;
-  --faint:#9aa0a6;
-  --line:#e7e9ec;
-  --bg:#f7f8f9;
-  --soft:#f1f3f5;
-  --accent-soft:#fdf1e7;
-  --radius:12px;
+  --accent-light:#ff922b;
+  --accent-soft:#fdeee0;
+  --ink:#22262b;
+  --ink-deep:#191c20;
+  --sub:#5d646c;
+  --faint:#9aa1a8;
+  --line:#eae4d9;
+  --bg:#f5f2ed;
+  --soft:#efe9e0;
+  --field-line:#ddd4c6;
+  --card-shadow:0 1px 3px rgba(34,38,43,.05),0 10px 28px rgba(34,38,43,.07);
+  --radius:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;padding-bottom:64px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;padding-bottom:80px}
 button,input,select{font:inherit}
 button{cursor:pointer;border:none;background:none;color:inherit}
 .hidden{display:none!important}
 .muted{color:var(--faint);font-size:13px}
 .accent{color:var(--accent)}
+a{color:var(--accent);text-decoration:none}
 
-/* ===== 顶栏 ===== */
-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-header .logo{font-size:17px;font-weight:700;white-space:nowrap}
-header .logo span{color:var(--accent)}
-#authArea{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-#authArea .nick{font-weight:600;color:var(--ink)}
+/* ===== 顶栏：深墨 ===== */
+header{position:sticky;top:0;z-index:40;background:var(--ink-deep);color:#f3f4f5;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 14px rgba(0,0,0,.20)}
+header .logo{font-size:17px;font-weight:700;white-space:nowrap;letter-spacing:.5px}
+header .logo span{color:var(--accent-light)}
+#authArea{font-size:13px;color:#c3c9cf;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#authArea .nick{font-weight:600;color:#fff;font-size:14px}
+#authArea .btn.ghost{background:transparent;color:#e7eaed;border:1px solid rgba(255,255,255,.38);box-shadow:none;min-height:32px}
+#authArea .btn.ghost:active{background:rgba(255,255,255,.14)}
 
-/* ===== 按钮：一套样式，主按钮实心强调色，次按钮描边 ===== */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 16px;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;border:1px solid var(--accent)}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid #d5d9de;font-weight:500}
-.btn.small{min-height:32px;padding:4px 12px;font-size:13px;border-radius:8px}
-.btn:disabled{opacity:.5}
+/* ===== 按钮：一套样式，主按钮实心暖橙带轻阴影，次按钮白底描边 ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;border:1px solid var(--accent);box-shadow:0 4px 14px rgba(232,89,12,.28);transition:transform .08s ease}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--field-line);font-weight:500;box-shadow:none}
+.btn.small{min-height:34px;padding:5px 13px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.55;box-shadow:none}
 
-/* ===== 底部标签栏（固定，易达） ===== */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:flex;overflow-x:auto;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1 0 auto;min-height:52px;padding:8px 11px;font-size:13px;color:var(--sub);border-top:2px solid transparent;position:relative}
-nav.tabs button.active{color:var(--accent);font-weight:700;border-top-color:var(--accent)}
-nav.tabs .dot{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#e03131}
+/* ===== 底部标签栏：深墨，图标+文字，拇指易达 ===== */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink-deep);display:flex;overflow-x:auto;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 14px rgba(0,0,0,.18)}
+nav.tabs button{flex:1 0 auto;min-width:58px;min-height:58px;padding:7px 8px 6px;font-size:11px;color:#98a0a8;border-top:2px solid transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s ease,color .15s ease}
+nav.tabs button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.active{color:#fff;border-top-color:var(--accent)}
+nav.tabs button.active svg{stroke:var(--accent-light)}
+nav.tabs button:active{transform:scale(.95)}
+nav.tabs .dot{position:absolute;top:7px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#ff3b30}
 
-/* ===== 布局与卡片：扁平、无阴影堆叠、统一间距 ===== */
-main{max-width:720px;margin:0 auto;padding:14px 12px 24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
-.card h3{font-size:16px;font-weight:700;margin-bottom:8px}
+/* ===== 布局与卡片：白卡、大圆角、柔和阴影 ===== */
+main{max-width:720px;margin:0 auto;padding:16px 12px 24px}
+.card{background:#fff;border:1px solid rgba(234,228,217,.75);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.card h3{font-size:16px;font-weight:700;margin-bottom:10px}
 
-/* 大数字卡：每页第一眼的重点 */
+/* 大数字卡：每页第一眼的视觉主角 */
 .big3{display:flex;gap:10px;margin-bottom:12px}
-.big3 .num-card{flex:1;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 6px 12px;text-align:center}
-.big3 .num{font-size:30px;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.big3 .num-card{flex:1;background:linear-gradient(180deg,#ffffff,#fffaf3);border:1px solid rgba(234,228,217,.75);border-radius:var(--radius);padding:17px 6px 13px;text-align:center;box-shadow:var(--card-shadow)}
+.big3 .num{font-size:34px;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
 .big3 .num small{font-size:14px;font-weight:600;color:var(--sub)}
-.big3 .lab{font-size:12px;color:var(--faint);margin-top:3px}
+.big3 .lab{font-size:12px;color:var(--faint);margin-top:4px}
 .card .big3{margin-bottom:0}
-.card .big3 .num-card{border:none;padding:6px 4px 2px}
+.card .big3 .num-card{border:none;box-shadow:none;background:transparent;padding:6px 4px 2px}
 
 /* ===== 表单 ===== */
 .field{margin-bottom:12px}
-.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:5px}
-.field input[type=number],.field input[type=text],.field input[type=email],.field input[type=password],.field select{width:100%;min-height:42px;padding:9px 10px;border:1px solid #d5d9de;border-radius:10px;background:#fff}
-.field input:focus,.chat-input-row input:focus,.ww-input:focus,.log-set input:focus{outline:none;border-color:var(--accent)}
+.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.field input[type=number],.field input[type=text],.field input[type=email],.field input[type=password],.field select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff;font-size:15px}
+.field input:focus,.chat-input-row input:focus,.ww-input:focus,.log-set input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,89,12,.16)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:38px;padding:7px 13px;border-radius:9px;background:var(--soft);font-size:14px}
-.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.seg button{min-height:40px;padding:8px 14px;border-radius:10px;background:var(--soft);font-size:14px;transition:transform .08s ease}
+.seg button:active{transform:scale(.96)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(232,89,12,.25)}
 .row2{display:flex;gap:10px}
 .row2>*{flex:1}
 
 /* ===== 计划日卡 ===== */
 .day-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
 .day-head .t{font-size:16px;font-weight:700}
-.group-block{border-top:1px solid var(--line);padding:10px 0 5px;margin-top:6px}
+.group-block{border-top:1px solid var(--line);padding:11px 0 5px;margin-top:7px}
 .group-block:first-of-type{border-top:none;margin-top:0}
 .group-name{font-weight:700;font-size:15px}
 .group-name .gs{color:var(--accent);font-size:13px;font-weight:600}
-.tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent);margin-left:5px;vertical-align:1px;font-weight:600}
+.tag{display:inline-block;font-size:11px;line-height:1.5;padding:1px 7px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin-left:5px;vertical-align:1px;font-weight:600}
 .tag.lv{background:var(--soft);color:var(--sub);font-weight:500}
-.ex-row{padding:6px 0 4px 10px;border-left:3px solid var(--line);margin:6px 0 2px}
+.ex-row{padding:7px 0 5px 10px;border-left:3px solid #f4d8bf;margin:6px 0 2px}
 .ex-name{font-size:14px;font-weight:600}
 .set-line{font-size:13px;color:#495057;padding-left:2px}
 .set-line b{color:var(--ink)}
 .rest-line{font-size:12px;color:var(--faint)}
-.ww-input{width:74px;min-height:32px;padding:3px 6px;border:1px solid #d5d9de;border-radius:7px;font-size:13px}
+.ww-input{width:74px;min-height:34px;padding:4px 6px;border:1px solid var(--field-line);border-radius:8px;font-size:13px;background:#fff}
 
 /* ===== 动作库 ===== */
-.ex-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:46px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
-.ex-detail{font-size:13px;color:#495057;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 10px}
+.ex-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:48px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.ex-item:active{background:#faf6ef}
+.ex-detail{font-size:13px;color:#495057;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;padding:11px;margin:6px 0 10px}
 .ex-detail p{margin-bottom:4px}
 
 /* ===== 记录 / 数据 ===== */
 .log-set{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px;flex-wrap:wrap}
-.log-set input{width:64px;min-height:36px;padding:5px 6px;border:1px solid #d5d9de;border-radius:7px}
+.log-set input{width:64px;min-height:38px;padding:5px 6px;border:1px solid var(--field-line);border-radius:8px;background:#fff}
 .bar-wrap{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:8px}
 .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--faint)}
-.bar{width:100%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0;min-height:3px}
-.analysis{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px}
-.list-row{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bar{width:100%;max-width:34px;background:linear-gradient(180deg,var(--accent-light),var(--accent));border-radius:6px 6px 3px 3px;min-height:3px}
+.analysis{background:var(--accent-soft);border-radius:12px;padding:11px 13px;font-size:14px}
+.list-row{font-size:14px;padding:9px 0;border-bottom:1px solid var(--line)}
 .list-row:last-child{border-bottom:none}
 
 /* ===== 饮食表格 ===== */
 .switch-row{display:flex;gap:8px;margin-bottom:12px}
-.switch-row button{flex:1;min-height:40px;padding:8px;border-radius:9px;background:var(--soft);font-weight:600}
-.switch-row button.on{background:var(--accent);color:#fff}
+.switch-row button{flex:1;min-height:42px;padding:9px;border-radius:11px;background:var(--soft);font-weight:600;transition:transform .08s ease}
+.switch-row button:active{transform:scale(.97)}
+.switch-row button.on{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(232,89,12,.25)}
 table.diet{width:100%;border-collapse:collapse;font-size:14px}
-table.diet td{padding:7px 4px;border-bottom:1px solid var(--line)}
+table.diet td{padding:8px 4px;border-bottom:1px solid var(--line)}
 table.diet tr:last-child td{border-bottom:none}
 table.diet td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 
 /* ===== 好友 / 聊天 ===== */
-.friend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.friend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .friend-row:last-child{border-bottom:none}
 .live-badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--accent);font-weight:700;white-space:nowrap}
 .live-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
 #chatMsgs{height:46vh;overflow-y:auto;padding:6px 2px}
-.msg{max-width:76%;padding:8px 11px;border-radius:12px;margin:6px 0;font-size:14px;word-break:break-word}
-.msg.me{background:var(--accent-soft);margin-left:auto;border-bottom-right-radius:4px}
-.msg.them{background:var(--soft);margin-right:auto;border-bottom-left-radius:4px}
+.msg{max-width:76%;padding:9px 12px;border-radius:16px;margin:6px 0;font-size:14px;word-break:break-word}
+.msg.me{background:var(--accent);color:#fff;margin-left:auto;border-bottom-right-radius:5px;box-shadow:0 3px 10px rgba(232,89,12,.22)}
+.msg.me .tm{color:rgba(255,255,255,.75)}
+.msg.them{background:#fff;border:1px solid var(--line);margin-right:auto;border-bottom-left-radius:5px}
 .msg .tm{display:block;font-size:11px;color:var(--faint);margin-top:2px}
 .chat-input-row{display:flex;gap:8px;margin-top:8px}
-.chat-input-row input{flex:1;min-height:42px;padding:9px 10px;border:1px solid #d5d9de;border-radius:10px}
+.chat-input-row input{flex:1;min-height:46px;padding:10px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff}
 
 /* ===== 提示与横幅 ===== */
-.banner{background:#fff5f5;border:1px solid #ffc9c9;color:#c92a2a;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.tip-card{border-left:3px solid var(--accent)}
+.banner{background:#fff5f5;border:1px solid #ffc9c9;color:#c92a2a;border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:12px}
+.tip-card{border-left:4px solid var(--accent)}
 
-/* ===== 训练引导模式：大字大按钮 ===== */
-#workoutOverlay{position:fixed;inset:0;z-index:100;background:#14161a;color:#f1f3f5;display:flex;flex-direction:column;padding:22px 18px;overflow-y:auto}
+/* ===== 登录页：深墨头图 + 居中大卡，像个正经产品 ===== */
+body.auth-mode{padding-bottom:0;background:linear-gradient(180deg,var(--ink-deep) 0,var(--ink-deep) 248px,var(--bg) 248px)}
+body.auth-mode header,body.auth-mode nav.tabs{display:none}
+body.auth-mode main{padding:0 14px 36px}
+.auth-wrap{max-width:430px;margin:0 auto}
+.auth-hero{padding:54px 6px 32px;text-align:center;color:#fff}
+.auth-hero .auth-logo{font-size:33px;font-weight:800;letter-spacing:1px;line-height:1.25}
+.auth-hero .auth-logo span{color:var(--accent-light)}
+.auth-hero .auth-sub{margin-top:12px;font-size:14px;color:#c3c9cf;line-height:1.7}
+.auth-card{padding:24px 20px 20px;border-radius:22px}
+.auth-card .field{margin-bottom:14px}
+.auth-card .field input[type=text],.auth-card .field input[type=password]{min-height:54px;font-size:16px;border-radius:14px;padding:12px 14px}
+.auth-btn{width:100%;min-height:54px;font-size:17px;border-radius:14px;margin-top:2px;letter-spacing:2px}
+.auth-note{margin-top:15px;font-size:12.5px;color:var(--faint);line-height:1.7;text-align:center}
+
+/* ===== 训练引导模式：大字大按钮，跟随新视觉 ===== */
+#workoutOverlay{position:fixed;inset:0;z-index:100;background:var(--ink-deep);color:#f1f3f5;display:flex;flex-direction:column;padding:24px 18px;overflow-y:auto}
 #workoutOverlay .wo-prog{font-size:14px;color:#adb5bd;text-align:center}
-#workoutOverlay .wo-ex{font-size:30px;font-weight:800;text-align:center;margin:16px 0 4px}
-#workoutOverlay .wo-set{font-size:19px;text-align:center;color:#ffa94d;font-weight:700}
+#workoutOverlay .wo-ex{font-size:31px;font-weight:800;text-align:center;margin:16px 0 4px}
+#workoutOverlay .wo-set{font-size:19px;text-align:center;color:var(--accent-light);font-weight:700}
 #workoutOverlay .wo-rx{font-size:16px;text-align:center;color:#ced4da;margin:8px 0 20px;line-height:1.6}
 #workoutOverlay .wo-inputs{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
 #workoutOverlay .wo-inputs label{font-size:13px;color:#adb5bd;display:block;text-align:center;margin-bottom:5px}
-#workoutOverlay .wo-inputs input{width:110px;font-size:24px;text-align:center;padding:10px;border-radius:10px;border:1px solid #495057;background:#212429;color:#fff}
-#workoutOverlay .wo-done{font-size:19px;min-height:56px;padding:15px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;width:100%}
-#workoutOverlay .wo-timer{font-size:74px;font-weight:800;text-align:center;margin:22px 0 6px;font-variant-numeric:tabular-nums}
+#workoutOverlay .wo-inputs input{width:110px;font-size:24px;text-align:center;padding:10px;border-radius:12px;border:1px solid #495057;background:#22262c;color:#fff}
+#workoutOverlay .wo-done{font-size:19px;min-height:58px;padding:15px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;width:100%;box-shadow:0 6px 18px rgba(232,89,12,.35)}
+#workoutOverlay .wo-done:active{transform:scale(.98)}
+#workoutOverlay .wo-timer{font-size:76px;font-weight:800;text-align:center;margin:22px 0 6px;font-variant-numeric:tabular-nums;color:#fff}
 #workoutOverlay .wo-row{display:flex;gap:10px;margin-top:14px}
-#workoutOverlay .wo-row button{flex:1;min-height:50px;padding:13px;border-radius:10px;background:#2b2f36;color:#f1f3f5;font-size:16px;font-weight:600}
+#workoutOverlay .wo-row button{flex:1;min-height:52px;padding:13px;border-radius:12px;background:#2b2f36;color:#f1f3f5;font-size:16px;font-weight:600}
+#workoutOverlay .wo-row button:active{transform:scale(.97)}
 #workoutOverlay .wo-quit{margin-top:auto;text-align:center;color:#868e96;font-size:14px;padding:12px}
 </style>
 </head>
@@ -153,14 +186,14 @@ table.diet td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 </header>
 
 <nav class="tabs" id="tabBar">
-<button data-tab="plan" class="active">排课</button>
-<button data-tab="settings">调计划</button>
-<button data-tab="library">动作库</button>
-<button data-tab="diet">饮食</button>
-<button data-tab="record">记录</button>
-<button data-tab="data">数据</button>
-<button data-tab="friends">好友<span class="dot hidden" id="chatDot"></span></button>
-<button data-tab="method">方法</button>
+<button data-tab="plan" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>排课</button>
+<button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h3M13 16h7"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>调计划</button>
+<button data-tab="library"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>动作库</button>
+<button data-tab="diet"><svg viewBox="0 0 24 24"><path d="M7 3v6a2 2 0 0 0 2 2v10M7 3v4M11 3v4M11 7a2 2 0 0 1-4 0M17 3c-1.8 0-3 2.2-3 5 0 2 1 3 3 3v10"/></svg>饮食</button>
+<button data-tab="record"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.2L16.5 4.5a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.5 6.5l3 3"/></svg>记录</button>
+<button data-tab="data"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20V5M16 20v-9"/></svg>数据</button>
+<button data-tab="friends"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.4 2.7-5.2 6-5.2s6 1.8 6 5.2M16.2 4.9a3.4 3.4 0 0 1 0 6.7M21 20c0-3-1.6-4.7-4.2-5.1"/></svg>好友<span class="dot hidden" id="chatDot"></span></button>
+<button data-tab="method"><svg viewBox="0 0 24 24"><path d="M5 4h10.5A3.5 3.5 0 0 1 19 7.5V20H8.5A3.5 3.5 0 0 1 5 16.5V4z"/><path d="M5 16.5A3.5 3.5 0 0 1 8.5 13H19"/></svg>方法</button>
 </nav>
 
 <main id="app"></main>
@@ -715,6 +748,7 @@ function dailyTip() { const day = Math.floor(Date.now() / 86400000); return TIPS
 
 function render() {
   document.querySelectorAll("#tabBar button").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
+  document.body.classList.toggle("auth-mode", !!(CONFIGURED && !S.user));
   if (!CONFIGURED) { app.innerHTML = configBanner() + (S.profile ? planView() : questionnaireView()); return; }
   if (!S.user) { app.innerHTML = authView(); return; }
   if (!S.profile) { app.innerHTML = questionnaireView(); return; }
@@ -726,19 +760,21 @@ function configBanner() {
   return '<div class="banner">⚠️ 尚未填写 Firebase 配置：请按 SETUP.md 新建 Firebase 项目，把配置填回 index.html 顶部的 firebaseConfig 后再上线。当前为本地预览，登录、好友、聊天不可用。</div>';
 }
 
-/* ---------- 登录 ---------- */
+/* ---------- 进入页：只要名字 + 密码，注册与登录同步完成 ---------- */
 function authView() {
-  return `<div class="card"><h3>登录 / 注册</h3>
-  <div class="field"><label>邮箱</label><input type="email" id="auEmail" placeholder="you@example.com"></div>
-  <div class="field"><label>密码</label><input type="password" id="auPass" placeholder="至少 6 位"></div>
-  <div class="field"><label>昵称（注册时填，好友能看到）</label><input type="text" id="auNick" placeholder="例如：阿强"></div>
-  <div class="row2"><button class="btn" onclick="doLogin()">登录</button><button class="btn ghost" onclick="doRegister()">注册</button></div>
-  <p class="muted" style="margin-top:10px">每个人的问卷、计划和记录互相独立、互不可见。</p></div>`;
+  return `<div class="auth-wrap">
+  <div class="auth-hero"><div class="auth-logo">容量切割<span>排课器</span></div>
+  <p class="auth-sub">少练几组，多练几天<br>把一周的训练量切开，排好你的每一课</p></div>
+  <div class="card auth-card">
+  <div class="field"><label>名字</label><input type="text" id="auName" maxlength="12" placeholder="给自己起个名字" autocomplete="username"></div>
+  <div class="field"><label>密码</label><input type="password" id="auPass" placeholder="至少 6 位" autocomplete="current-password" onkeydown="if(event.key==='Enter')doEnter()"></div>
+  <button class="btn auth-btn" id="auEnter" onclick="doEnter()">进入</button>
+  <p class="auth-note">不用单独注册：第一次用这个名字进来会自动建号<br>之后用同样的名字 + 密码就能直接进入<br>每个人的问卷、计划和记录互相独立、互不可见</p></div></div>`;
 }
 function renderAuthArea() {
   const el = document.getElementById("authArea");
-  if (S.user) el.innerHTML = `<span class="nick">${esc(S.user.nickname || S.user.email)}</span><span class="muted">好友码 ${esc(S.user.friendCode || "")}</span><button class="btn ghost small" onclick="doLogout()">退出</button>`;
-  else el.innerHTML = `<span class="muted">未登录</span>`;
+  if (S.user) el.innerHTML = `<span class="nick">${esc(S.user.nickname || "")}</span><button class="btn ghost small" onclick="doLogout()">退出</button>`;
+  else el.innerHTML = `<span>未登录</span>`;
 }
 
 /* ---------- 问卷 ---------- */
@@ -854,8 +890,20 @@ function settingsView() {
       <label class="muted"><input type="checkbox" ${st.privacy.training ? "checked" : ""} onchange="stPrivacy('training', this.checked)"> 正在练状态</label>
       <label class="muted"><input type="checkbox" ${st.privacy.lastDate ? "checked" : ""} onchange="stPrivacy('lastDate', this.checked)"> 最近训练日</label>
     </div></div>`;
+  if (S.user && CONFIGURED) {
+    h += `<div class="card"><h3>账号</h3>
+    <p class="muted" style="margin-bottom:8px">当前名字：${esc(S.user.nickname || "")}。改密码只换进入用的密码，你的问卷、计划和记录都不受影响。</p>
+    ${S.pwdOpen ? `<div class="field"><label>旧密码</label><input type="password" id="cpOld" placeholder="现在的密码" autocomplete="current-password"></div>
+    <div class="field"><label>新密码</label><input type="password" id="cpNew" placeholder="至少 6 位" autocomplete="new-password"></div>
+    <div class="field"><label>再输一遍新密码</label><input type="password" id="cpNew2" placeholder="和上面一样" autocomplete="new-password" onkeydown="if(event.key==='Enter')doChangePassword()"></div>
+    <p id="cpMsg" class="muted" style="min-height:18px;margin:2px 0 8px"></p>
+    <div style="display:flex;gap:8px"><button class="btn" id="cpBtn" onclick="doChangePassword()">确认修改</button><button class="btn ghost" onclick="togglePwdForm(false)">取消</button></div>`
+      : `<button class="btn ghost" onclick="togglePwdForm(true)">修改密码</button>`}
+    </div>`;
+  }
   return h;
 }
+function togglePwdForm(open) { S.pwdOpen = open; render(); }
 function stEnabled(g, v) { S.settings.enabled[g] = v; persistUserData(); render(); }
 function stLevel(g, v) { S.settings.levels[g] = v; persistUserData(); render(); }
 function stWeight(g, v) { const n = parseFloat(v); if (n >= 0) S.settings.weights[g] = n; persistUserData(); render(); }
@@ -1370,7 +1418,7 @@ function fbInit() {
       if (user) {
         const profSnap = await FB.db.ref("users/" + user.uid + "/profile").get();
         const codeSnap = await FB.db.ref("profiles/" + user.uid + "/friendCode").get();
-        S.user = { uid: user.uid, email: user.email, nickname: (profSnap.val() && profSnap.val().nickname) || user.email.split("@")[0], friendCode: codeSnap.val() || "" };
+        S.user = { uid: user.uid, email: user.email, nickname: (profSnap.val() && profSnap.val().nickname) || emailToName(user.email) || user.email.split("@")[0], friendCode: codeSnap.val() || "" };
         await loadUserData(user.uid);
         subscribeFriends(); subscribeChats();
       } else {
@@ -1380,27 +1428,112 @@ function fbInit() {
     });
   } catch (e) { console.error("Firebase 初始化失败", e); }
 }
-async function doRegister() {
-  const email = document.getElementById("auEmail").value.trim();
-  const pass = document.getElementById("auPass").value;
-  const nick = document.getElementById("auNick").value.trim() || email.split("@")[0];
-  if (!email || pass.length < 6) { alert("邮箱必填，密码至少 6 位"); return; }
+/* 名字 → 内部邮箱：把名字的 UTF-8 字节做 base32hex 编码（纯小写字母+数字）。
+   邮箱系统对大小写不敏感，base32hex 全是小写字符，编码不会因大小写折叠而撞车；
+   任意名字（中文/英文/符号）都能得到唯一、合法的邮箱本地部分，最长 64 字符内。 */
+function nameToEmail(name) {
+  const bytes = new TextEncoder().encode(name);
+  const alpha = "0123456789abcdefghijklmnopqrstuv";
+  let bits = 0, val = 0, out = "";
+  for (let i = 0; i < bytes.length; i++) {
+    val = (val << 8) | bytes[i]; bits += 8;
+    while (bits >= 5) { out += alpha[(val >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits > 0) out += alpha[(val << (5 - bits)) & 31];
+  return out + "@capacity-planner.local";
+}
+/* 内部邮箱 → 名字（给没存上昵称的账号兜底还原显示名） */
+function emailToName(email) {
+  if (!email || email.slice(-21) !== "@capacity-planner.local") return null;
+  const s = email.slice(0, -21), alpha = "0123456789abcdefghijklmnopqrstuv";
+  let bits = 0, val = 0; const bytes = [];
+  for (let i = 0; i < s.length; i++) {
+    const v = alpha.indexOf(s[i]); if (v < 0) return null;
+    val = (val << 5) | v; bits += 5;
+    if (bits >= 8) { bytes.push((val >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  try { return new TextDecoder().decode(new Uint8Array(bytes)) || null; } catch (e) { return null; }
+}
+function authErrText(e) {
+  const c = (e && e.code) || "";
+  if (c === "auth/network-request-failed") return "网络不通，检查一下网络再试";
+  if (c === "auth/too-many-requests") return "试太多次了，等一会儿再来";
+  if (c === "auth/weak-password") return "密码至少 6 位";
+  return (e && e.message) || "未知错误";
+}
+/* 点「进入」：先按名字+密码登录；登录不上且不是网络等硬错误时，
+   多半是第一次来 —— 自动用同样的名字+密码建号并直接进入；
+   若建号提示邮箱已被占用，说明这个名字已被别人用另一个密码注册了。 */
+async function doEnter() {
+  const nameEl = document.getElementById("auName");
+  const passEl = document.getElementById("auPass");
+  const name = (nameEl.value || "").trim();
+  const pass = passEl.value;
+  if (!name) { alert("先填个名字"); nameEl.focus(); return; }
+  if (pass.length < 6) { alert("密码至少 6 位"); passEl.focus(); return; }
+  const email = nameToEmail(name);
+  const btn = document.getElementById("auEnter");
+  btn.disabled = true; btn.textContent = "进入中…";
+  const resetBtn = () => { btn.disabled = false; btn.textContent = "进入"; };
+  try {
+    await FB.auth.signInWithEmailAndPassword(email, pass);
+    return; /* 登录成功，onAuthStateChanged 接管后续 */
+  } catch (e) {
+    const c = (e && e.code) || "";
+    if (c !== "auth/user-not-found" && c !== "auth/wrong-password" && c !== "auth/invalid-credential") {
+      resetBtn(); alert("进入失败：" + authErrText(e)); return;
+    }
+  }
   try {
     const cred = await FB.auth.createUserWithEmailAndPassword(email, pass);
     const uid = cred.user.uid;
     const code = uid.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase();
-    await FB.db.ref("users/" + uid + "/profile").set({ email, nickname: nick });
-    await FB.db.ref("profiles/" + uid).set({ nickname: nick, friendCode: code, weekDays: 0, lastDate: "", training: false, since: 0 });
+    await FB.db.ref("users/" + uid + "/profile").set({ email, nickname: name });
+    await FB.db.ref("profiles/" + uid).set({ nickname: name, friendCode: code, weekDays: 0, lastDate: "", training: false, since: 0 });
     await FB.db.ref("friendCodes/" + code).set(uid);
-  } catch (e) { alert("注册失败：" + e.message); }
-}
-async function doLogin() {
-  const email = document.getElementById("auEmail").value.trim();
-  const pass = document.getElementById("auPass").value;
-  try { await FB.auth.signInWithEmailAndPassword(email, pass); }
-  catch (e) { alert("登录失败：" + e.message); }
+  } catch (e2) {
+    resetBtn();
+    if ((e2 && e2.code) === "auth/email-already-in-use") alert("这个名字已被使用，换个名字或输入正确密码");
+    else alert("进入失败：" + authErrText(e2));
+  }
 }
 function doLogout() { setPresence(false); if (FB.auth) FB.auth.signOut(); S.user = null; renderAuthArea(); render(); }
+
+/* 应用内修改密码：先用旧密码重新验证身份（reauthenticate），再 updatePassword。
+   只改登录凭据，users/<uid> 下的数据一个字都不动。 */
+async function doChangePassword() {
+  const oldEl = document.getElementById("cpOld");
+  const newEl = document.getElementById("cpNew");
+  const new2El = document.getElementById("cpNew2");
+  const msgEl = document.getElementById("cpMsg");
+  const btn = document.getElementById("cpBtn");
+  const say = (t, ok) => { if (msgEl) { msgEl.textContent = t; msgEl.style.color = ok ? "#2a9d3f" : "#d33"; } };
+  const user = FB.auth && FB.auth.currentUser;
+  if (!user) { say("登录状态已失效，先退出再重新进入，然后马上来改密码"); return; }
+  const oldP = oldEl.value, newP = newEl.value, new2 = new2El.value;
+  if (!oldP) { say("先填旧密码"); oldEl.focus(); return; }
+  if (newP.length < 6) { say("新密码至少 6 位"); newEl.focus(); return; }
+  if (newP !== new2) { say("两次输入的新密码不一致，再对一遍"); new2El.focus(); return; }
+  if (newP === oldP) { say("新密码和旧密码一样，换个不一样的"); newEl.focus(); return; }
+  btn.disabled = true; btn.textContent = "修改中…";
+  try {
+    const cred = firebase.auth.EmailAuthProvider.credential(user.email, oldP);
+    await user.reauthenticateWithCredential(cred);
+    await user.updatePassword(newP);
+    oldEl.value = newEl.value = new2El.value = "";
+    say("✅ 密码已修改，下次用新密码进入", true);
+  } catch (e) {
+    const c = (e && e.code) || "";
+    if (c === "auth/wrong-password" || c === "auth/invalid-credential") say("旧密码不对，再想想");
+    else if (c === "auth/weak-password") say("新密码至少 6 位");
+    else if (c === "auth/requires-recent-login") say("登录有点久了，先退出再重新进入，然后马上来改密码");
+    else if (c === "auth/too-many-requests") say("试太多次了，等一会儿再来");
+    else if (c === "auth/network-request-failed") say("网络不通，检查一下网络再试");
+    else say("修改失败：" + authErrText(e));
+  } finally {
+    btn.disabled = false; btn.textContent = "确认修改";
+  }
+}
 
 async function loadUserData(uid) {
   try {
