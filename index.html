@@ -694,7 +694,10 @@ let S = {
   sleepLogs: {},           // "YYYY-MM-DD" -> 昨晚睡眠小时数
   swaps: {},               // 器械替换（仅本次打开有效）： "dayIdx|原动作名" -> 新动作名
   cycleWeek: 1,            // 当前周期第几周 1-4
-  friends: {},             // uid -> {nickname}
+  friends: {},             // uid -> {nickname}（合并视图：我加的 + 加了我的，视图层只读这个）
+  friendsOwn: {},          // 我主动加的好友（users/<我>/friends）
+  friendsRev: {},          // 加了我的好友（从各人公开资料里的 friends 字段反推）
+  friendHidden: {},        // 我删掉过的「加了我的」好友（对方再加我也不会出现，除非我主动加回）
   chatRead: {},            // chatId -> 已读到的最后时间戳
   chatMsgs: {},            // chatId -> [{from,text,ts}]
   tab: "plan",
@@ -745,10 +748,13 @@ function loadLocal() { loadLocalFor(null); } // 兼容旧调用：未登录（�
 /* 切换账号时把上一个账号的界面状态彻底清掉，防止串号 */
 function resetAccountState() {
   S.profile = null; S.settings = defaultSettings(); S.exWeights = {}; S.logs = {}; S.cardioLogs = {}; S.weightLogs = {}; S.sleepLogs = {}; S.mealLogs = {}; S.mealDate = null; S.mealQuery = ""; S.mealPick = null; S.guideOpen = false;
-  S.cycleWeek = 1; S.friends = {}; S.friendPublic = {}; S.chatMsgs = {}; S.chatRead = {}; S.chatWith = null; S.swaps = {};
+  S.cycleWeek = 1; S.friends = {}; S.friendsOwn = {}; S.friendsRev = {}; S.friendHidden = {}; S.friendPublic = {}; S.chatMsgs = {}; S.chatRead = {}; S.chatWith = null; S.swaps = {};
   S.openDay = -1; S.openEx = null; S.settingsOpen = false; S.planCache = null; REC = null; Q = null; S.libQuery = ""; S.inlineExtra = {}; S.inlineFatigue = {};
   if (typeof REST !== "undefined" && REST) stopInlineRest();
   if (typeof friendsSubUid !== "undefined") friendsSubUid = null;
+  if (typeof profilesSubUid !== "undefined") profilesSubUid = null;
+  if (typeof profileFriendsSyncedJson !== "undefined") profileFriendsSyncedJson = null;
+  if (typeof chatWatched !== "undefined") for (const k of Object.keys(chatWatched)) delete chatWatched[k];
   if (typeof chatsSubUid !== "undefined") chatsSubUid = null;
   if (typeof profileWatched !== "undefined") for (const k of Object.keys(profileWatched)) delete profileWatched[k];
   if (typeof WO !== "undefined" && WO) { if (WO.timer) clearInterval(WO.timer); WO = null; }
@@ -2108,7 +2114,7 @@ function methodView() {
 /* ---------- 好友 ---------- */
 function friendsView() {
   let h = `<div class="card"><h3>我的好友码</h3><p style="font-size:22px;font-weight:800;letter-spacing:2px" class="accent">${esc(S.user ? S.user.friendCode : "—")}</p>
-    <p class="muted">把好友码发给朋友，对方在下面输入就能加你。你的本周频率、最近训练和「正在练」状态会对好友可见；问卷、计划、记录详情只有你自己能看。</p>
+    <p class="muted">把好友码发给朋友，对方在下面输入就能加你；你加了谁，对方那边会自动出现你，不用再加一次。你的本周频率、最近训练和「正在练」状态会对好友可见；问卷、计划、记录详情只有你自己能看。</p>
     <div class="chat-input-row"><input type="text" id="friendCodeInput" placeholder="输入对方好友码"><button class="btn" onclick="addFriend()">加好友</button></div></div>`;
   const ids = Object.keys(S.friends || {});
   const anyTraining = ids.some(uid => S.friendPublic && S.friendPublic[uid] && S.friendPublic[uid].training);
@@ -2755,20 +2761,30 @@ async function addFriend() {
     const uid = snap.val();
     if (!uid) { alert("没找到这个好友码"); return; }
     if (uid === S.user.uid) { alert("不能加自己"); return; }
-    if (S.friends && S.friends[uid]) { alert("TA 已经是你的好友了，不用重复添加"); return; }
+    if (S.friendsOwn && S.friendsOwn[uid]) { alert("TA 已经是你的好友了，不用重复添加"); return; }
     const psnap = await FB.db.ref("profiles/" + uid).get();
     const pv = psnap.val() || {};
-    S.friends[uid] = { nickname: pv.nickname || "好友" };
+    S.friendsOwn = S.friendsOwn || {};
+    S.friendsOwn[uid] = { nickname: pv.nickname || "好友" };
+    if (S.friendHidden) delete S.friendHidden[uid]; // 曾经删过又加回来：取消隐藏
     await FB.db.ref("users/" + S.user.uid + "/friends/" + uid).set({ nickname: pv.nickname || "好友", addedAt: Date.now() });
-    subscribeFriends(); render();
+    await FB.db.ref("users/" + S.user.uid + "/friendHidden/" + uid).remove().catch(() => {});
+    subscribeFriends(); mergeFriends(); render();
   } catch (e) { alert("添加失败：" + e.message); }
 }
 async function removeFriend(uid) {
   if (!confirm("确定删除这位好友？")) return;
+  const wasOwn = !!(S.friendsOwn && S.friendsOwn[uid]);
+  const wasRev = !!(S.friendsRev && S.friendsRev[uid]);
+  if (S.friendsOwn) delete S.friendsOwn[uid];
+  if (wasRev) { S.friendHidden = S.friendHidden || {}; S.friendHidden[uid] = true; } // 对方加的我：我改不了对方的名单，只能在自己这边隐藏
   delete S.friends[uid];
-  if (FB.db && S.user) await FB.db.ref("users/" + S.user.uid + "/friends/" + uid).remove();
+  if (FB.db && S.user) {
+    if (wasOwn) await FB.db.ref("users/" + S.user.uid + "/friends/" + uid).remove();
+    if (wasRev) await FB.db.ref("users/" + S.user.uid + "/friendHidden/" + uid).set(true);
+  }
   if (S.chatWith === uid) S.chatWith = null;
-  render();
+  mergeFriends(); render();
 }
 async function likeFriend(uid) {
   if (!FB.db || !S.user) { alert("未连接服务器（先完成 Firebase 配置）"); return; }
@@ -2777,21 +2793,71 @@ async function likeFriend(uid) {
     alert("已给 TA 点赞 👍");
   } catch (e) { alert("点赞失败：" + e.message); }
 }
-let friendsSubUid = null, chatsSubUid = null; // 订阅防重：addFriend 等会重复调 subscribe，监听不能越叠越多
+let friendsSubUid = null, chatsSubUid = null, profilesSubUid = null; // 订阅防重：addFriend 等会重复调 subscribe，监听不能越叠越多
+/* 好友是双向的（用户定：一边加，另一边默认同意）：我加的人记在我自己的名单里，
+   同时把名单同步一份到我的公开资料 profiles/<我>/friends；
+   每个人的客户端都扫一遍公开资料，谁的名单里有我，谁就是「加了我的」好友，两边合并成 S.friends。 */
+let profileFriendsSyncedJson = null; // 上次同步到公开资料的好友名单，没变就不重复写，省得触发一圈无谓刷新
+function syncProfileFriends() {
+  if (!FB.db || !S.user) return;
+  const map = {};
+  for (const uid of Object.keys(S.friendsOwn || {})) map[uid] = true;
+  const json = JSON.stringify(map);
+  if (json === profileFriendsSyncedJson) return;
+  profileFriendsSyncedJson = json;
+  FB.db.ref("profiles/" + S.user.uid).update({ friends: Object.keys(map).length ? map : null }).catch(() => { profileFriendsSyncedJson = null; });
+}
+function mergeFriends() {
+  if (!S.user) return;
+  const merged = {};
+  for (const uid of Object.keys(S.friendsRev || {})) {
+    if (S.friendHidden && S.friendHidden[uid]) continue;
+    merged[uid] = S.friendsRev[uid];
+  }
+  for (const uid of Object.keys(S.friendsOwn || {})) merged[uid] = S.friendsOwn[uid];
+  S.friends = merged;
+  for (const uid of Object.keys(merged)) { watchProfile(uid); ensureChatWatch(uid); }
+  refreshChatDot();
+  if (S.tab === "friends") render();
+}
+function subscribeProfiles() {
+  if (!FB.db || !S.user) return;
+  if (profilesSubUid === S.user.uid) return;
+  profilesSubUid = S.user.uid;
+  FB.db.ref("profiles").on("value", snap => {
+    if (!S.user) return; // 已退出登录的旧监听，忽略
+    const all = snap.val() || {};
+    const rev = {};
+    for (const uid of Object.keys(all)) {
+      if (uid === S.user.uid) continue;
+      const pv = all[uid] || {};
+      if (pv.friends && pv.friends[S.user.uid]) rev[uid] = { nickname: pv.nickname || "好友" };
+    }
+    S.friendsRev = rev;
+    mergeFriends();
+  });
+}
 function subscribeFriends() {
   if (!FB.db || !S.user) return;
   if (friendsSubUid === S.user.uid) { // 已订阅过：只需给新好友补上资料监听
     for (const uid of Object.keys(S.friends)) watchProfile(uid);
+    subscribeProfiles();
     return;
   }
   friendsSubUid = S.user.uid;
   FB.db.ref("users/" + S.user.uid + "/friends").on("value", snap => {
     if (!S.user) return; // 已退出登录的旧监听，忽略
-    S.friends = snap.val() || {};
+    S.friendsOwn = snap.val() || {};
     S.friendPublic = S.friendPublic || {};
-    for (const uid of Object.keys(S.friends)) watchProfile(uid);
-    if (S.tab === "friends") render();
+    syncProfileFriends();
+    mergeFriends();
   });
+  FB.db.ref("users/" + S.user.uid + "/friendHidden").on("value", snap => {
+    if (!S.user) return;
+    S.friendHidden = snap.val() || {};
+    mergeFriends();
+  });
+  subscribeProfiles();
 }
 const profileWatched = {};
 function watchProfile(uid) {
@@ -2803,31 +2869,31 @@ function watchProfile(uid) {
     if (S.tab === "friends") render();
   });
 }
+const chatWatched = {}; // uid -> true，已挂聊天监听的好友（合并名单变化时由 mergeFriends 补挂，保证没互加过的人发消息也有红点）
+function ensureChatWatch(uid) {
+  if (!FB.db || !S.user || chatWatched[uid]) return;
+  chatWatched[uid] = true;
+  const owner = S.user.uid;
+  const cid = chatIdFor(owner, uid);
+  FB.db.ref("chats/" + cid + "/messages").on("value", snap => {
+    if (!S.user || S.user.uid !== owner) return; // 已退出或换号的旧监听，忽略
+    const v = snap.val() || {};
+    S.chatMsgs = S.chatMsgs || {};
+    S.chatMsgs[cid] = Object.values(v).sort((a, b) => a.ts - b.ts);
+    if (S.chatWith === uid) { // 正在看这个会话：新消息即已读
+      const last = S.chatMsgs[cid][S.chatMsgs[cid].length - 1];
+      if (last) { S.chatRead[cid] = Math.max(S.chatRead[cid] || 0, last.ts); saveLocal(); }
+    }
+    refreshChatDot();
+    if (S.tab === "friends") { render(); if (S.chatWith === uid) { const el = document.getElementById("chatMsgs"); if (el) el.scrollTop = el.scrollHeight; } } // 好友页实时刷新未读数与最后消息预览；聊天开着时滚到最新
+  });
+}
 function subscribeChats() {
   if (!FB.db || !S.user) return;
   if (chatsSubUid === S.user.uid) return;
   chatsSubUid = S.user.uid;
   S.chatMsgs = S.chatMsgs || {};
-  const watched = {};
-  const watch = () => {
-    for (const uid of Object.keys(S.friends || {})) {
-      if (watched[uid]) continue;
-      watched[uid] = true;
-      const cid = chatIdFor(S.user.uid, uid);
-      FB.db.ref("chats/" + cid + "/messages").on("value", snap => {
-        const v = snap.val() || {};
-        S.chatMsgs[cid] = Object.values(v).sort((a, b) => a.ts - b.ts);
-        if (S.chatWith === uid) { // 正在看这个会话：新消息即已读
-          const last = S.chatMsgs[cid][S.chatMsgs[cid].length - 1];
-          if (last) { S.chatRead[cid] = Math.max(S.chatRead[cid] || 0, last.ts); saveLocal(); }
-        }
-        refreshChatDot();
-        if (S.tab === "friends") { render(); if (S.chatWith === uid) { const el = document.getElementById("chatMsgs"); if (el) el.scrollTop = el.scrollHeight; } } // 好友页实时刷新未读数与最后消息预览；聊天开着时滚到最新
-      });
-    }
-  };
-  watch();
-  FB.db.ref("users/" + S.user.uid + "/friends").on("value", watch);
+  for (const uid of Object.keys(S.friends || {})) ensureChatWatch(uid);
 }
 function markChatRead(uid) { // 打开会话即清未读：已读时间戳记到本地 + 云端
   if (!S.user) return;
