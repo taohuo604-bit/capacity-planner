@@ -2596,7 +2596,7 @@ async function leaveGroupFlow(gid) {
 }
 /* 群消息轮询：打开群后每 3 秒拉一次最新消息 */
 let groupTimer = null, groupPollGid = null, groupBusy = false;
-function startGroupPolling(gid) { stopGroupPolling(); groupPollGid = gid; pollGroupMsgs(gid); groupTimer = setInterval(() => { if (S.groupWith === gid && S.user && CB.token && !pageIdle()) pollGroupMsgs(gid); }, 15000); }
+function startGroupPolling(gid) { stopGroupPolling(); groupPollGid = gid; pollGroupMsgs(gid); groupTimer = setInterval(() => { if (S.groupWith === gid && S.user && CB.token && !pageIdle()) pollGroupMsgs(gid); }, 45000); }
 function stopGroupPolling() { if (groupTimer) { clearInterval(groupTimer); groupTimer = null; } groupPollGid = null; }
 async function pollGroupMsgs(gid) {
   if (groupBusy || !S.user || !CB.token) return;
@@ -2985,6 +2985,15 @@ async function cbInit() {
     CB.token = sess.token; CB.uid = sess.uid;
     // 本地优先：先用本机缓存进页面，不等云端，避免白屏；云端回来再合并
     if (localStorage.getItem(lsKeyFor(sess.uid))) await enterOffline({ uid: sess.uid, nickname: sess.name }, true);
+    if (S.user && SYNC.lastSyncAt && Date.now() - SYNC.lastSyncAt < 6 * 3600000) {
+      // 第四轮省点：本机数据6小时内刚同步过，启动不再全量拉云端（最烧点的一步）；
+      // 待同步的会补传，换设备的新数据最迟6小时后或手动「立即同步」时过来
+      SYNC.offline = false;
+      for (const sec of DATA_SECTIONS) if (!SYNC.pending[sec]) sectionSentJson[sec] = JSON.stringify(sectionData(sec) === undefined ? null : sectionData(sec)); // 没待同步的分区视为已与云端一致，别整包回写
+      startSocialPolling(); renderAuthArea(); render();
+      if (pendingCount()) scheduleFlush(2000);
+      return;
+    }
     try {
       const r = await api("getMyData", {});
       if (r.ok) { SYNC.offline = false; await enterApp({ uid: sess.uid, nickname: sess.name, friendCode: r.profile ? r.profile.friendCode : "", isAdmin: r.isAdmin }, r); return; }
@@ -3024,7 +3033,7 @@ async function enterApp(info, preloaded) {
   S.user = { uid: info.uid, nickname: info.nickname || "", friendCode: info.friendCode || "", isAdmin: !!info.isAdmin };
   let data = preloaded || null;
   if (!data) { try { data = await api("getMyData", {}); } catch (e) { data = null; } }
-  if (data && data.ok) { applyMyData(data); SYNC.offline = false; if (pendingCount()) scheduleFlush(2000); }
+  if (data && data.ok) { applyMyData(data); SYNC.offline = false; SYNC.lastSyncAt = Date.now(); saveSyncMeta(); if (pendingCount()) scheduleFlush(2000); }
   if (S.user && !loadWOState() && S.workoutDraft && S.workoutDraft.date === todayStr()) { try { localStorage.setItem(woKey(), JSON.stringify(S.workoutDraft)); } catch (e) {} }
   if (!S.settings) S.settings = defaultSettings();
   normalizeSettings();
@@ -3214,7 +3223,7 @@ function sectionData(sec) {
 }
 let persistTimer = null, syncRetryTimer = null;
 let tooBigAlerted = false;
-const SYNC_BATCH_MS = 30000; // 个人数据批量同步：30 秒内多次修改只传一次，省腾讯资源点；好友聊天仍即时走腾讯
+const SYNC_BATCH_MS = 120000; // 第四轮省点：个人数据2分钟批量同步一次（切后台/关页面会立即传），好友聊天仍即时
 function markPending() {
   if (!S.user) return;
   for (const sec of DATA_SECTIONS) {
@@ -3236,17 +3245,20 @@ function scheduleSyncRetry() {
     if (!S.user || !pendingCount() && !SYNC.offline) return;
     if (!CB.token) { const sess = loadSession(); if (sess && sess.uid === S.user.uid) CB.token = sess.token; }
     if (!CB.token) return;
+    if (!SYNC.offline) { flushSections(); return; } // 只是有待同步：只补传，不全量拉（全量拉最烧点）
     try {
       const r = await api("getMyData", {});
       if (r.ok) { SYNC.offline = false; applyMyData(r); saveLocal(); render(); flushSections(); }
     } catch (e) { SYNC.offline = true; }
-  }, 60000); // 每分钟探一次云端恢复，恢复后合并+补传；探活只在有待同步/离线时发
+  }, 300000); // 第四轮省点：5分钟探一次云端恢复
 }
 window.addEventListener("online", () => { if (S.user && pendingCount()) scheduleFlush(1000); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.user && pendingCount() && CB.token) flushSections(); }); // 切后台前尽力传一次
+let lastDraftFlushAt = 0;
 async function flushSections() {
   if (!S.user || !CB.token) return;
   for (const sec of DATA_SECTIONS) {
+    if (sec === "workoutDraft" && S.workoutDraft && Date.now() - lastDraftFlushAt < 300000) continue; // 第四轮：训练草稿本机已存，云端5分钟传一次足够换设备续练
     if (sec === "mealPhotos" && !mealPhotosLoaded) continue; // 照片还没从云端拉回来，先别回写
     const data = sectionData(sec);
     const json = JSON.stringify(data === undefined ? null : data);
@@ -3258,7 +3270,7 @@ async function flushSections() {
         sectionSentJson[sec] = null; SYNC.pending[sec] = Date.now(); saveSyncMeta(); scheduleSyncRetry();
         if (r.errCode === "TOO_BIG" && !tooBigAlerted) { tooBigAlerted = true; alert(r.err); }
         else console.warn("同步失败，已存本机待补传", sec, r.err);
-      } else { delete SYNC.pending[sec]; SYNC.lastSyncAt = Date.now(); SYNC.offline = false; saveSyncMeta(); }
+      } else { delete SYNC.pending[sec]; SYNC.lastSyncAt = Date.now(); SYNC.offline = false; saveSyncMeta(); if (sec === "workoutDraft") lastDraftFlushAt = Date.now(); }
     } catch (e) { sectionSentJson[sec] = null; SYNC.pending[sec] = Date.now(); SYNC.offline = true; saveSyncMeta(); scheduleSyncRetry(); }
   }
 }
@@ -3304,8 +3316,9 @@ function updatePublicProfile() {
   };
   const json = JSON.stringify(patch);
   if (json === lastPublicProfileJson) return; // 公开资料没变化就不发，省一次读+写
+  try { if (localStorage.getItem("capPlannerPubJson_" + S.user.uid) === json) { lastPublicProfileJson = json; return; } } catch (e) {} // 第四轮：跨启动也去重
   lastPublicProfileJson = json;
-  api("setProfile", { patch }).catch(e => { lastPublicProfileJson = ""; console.error(e); });
+  api("setProfile", { patch }).then(() => { try { localStorage.setItem("capPlannerPubJson_" + S.user.uid, json); } catch (e) {} }).catch(e => { lastPublicProfileJson = ""; console.error(e); });
 }
 /* 正在练：开始即上报，训练中每 120 秒心跳一次（只在页面可见时），结束清掉；
    关页面时尽力补发一次清除，心跳停超 3 分钟服务端才视为下线；切回页面立刻补发一次心跳。 */
@@ -3320,7 +3333,7 @@ function setPresence(on) {
     api("setProfile", { patch: { training: true, since: Date.now(), privacy: myPrivacy() } }).catch(() => {});
     presenceTimer = setInterval(() => {
       if (presenceOn && S.user && CB.token && !document.hidden) api("setProfile", { patch: { training: true, since: Date.now() } }).catch(() => {});
-    }, 120000); // 服务端 3 分钟没心跳才算下线，120 秒一次足够，省资源点
+    }, 240000); // 第四轮省点：服务端10分钟没心跳才算下线，4分钟一次足够
   } else {
     api("setProfile", { patch: { training: false, since: 0 } }).catch(() => {});
   }
@@ -3395,7 +3408,7 @@ function mergeFriends() {
    用户一操作、或切回页面，立刻恢复并马上刷一次。
    正在练心跳不受空闲影响（练的时候本来就不点手机），只受页面可见影响。 */
 let lastActivityAt = Date.now();
-const IDLE_MS = 90000; // 1 分半（第三轮省点：2分半→1分半没操作就停轮询）
+const IDLE_MS = 45000; // 45秒没操作就停轮询（第四轮省点）
 function pageIdle() { return document.hidden || Date.now() - lastActivityAt > IDLE_MS; }
 function noteActivity() {
   const wasIdle = Date.now() - lastActivityAt > IDLE_MS;
@@ -3428,16 +3441,16 @@ function startSocialPolling() {
   refreshSocial(true);
   const loop = () => {
     socialTimer = setTimeout(() => {
-      if (S.user && CB.token && !pageIdle()) refreshSocial();
+      if (S.user && CB.token && !pageIdle() && S.tab === "friends") refreshSocial();
       loop();
-    }, S.tab === "friends" ? 60000 : 180000);
+    }, 240000); // 第四轮省点：只在好友页每4分钟刷一次，其他页不轮询，进好友页/回前台才刷
   };
   loop();
 }
 function stopSocialPolling() { if (socialTimer) { clearTimeout(socialTimer); socialTimer = null; } }
 async function refreshSocial(force) {
   if (!S.user || !CB.token || socialBusy) return;
-  if (Date.now() - lastSocialAt < 20000) return; // 20 秒内刚刷过就不重复拉（进好友页/空闲恢复也一样，省点）
+  if (Date.now() - lastSocialAt < 120000) return; // 第四轮省点：2分钟内刚刷过就不重复拉（进好友页/空闲恢复也一样）
   socialBusy = true;
   lastSocialAt = Date.now();
   try {
@@ -3469,7 +3482,7 @@ function startChatPolling(uid) {
   stopChatPolling();
   chatPollUid = uid;
   pollMsgs(uid);
-  chatTimer = setInterval(() => { if (S.chatWith === uid && S.user && CB.token && !pageIdle()) pollMsgs(uid); }, 15000);
+  chatTimer = setInterval(() => { if (S.chatWith === uid && S.user && CB.token && !pageIdle()) pollMsgs(uid); }, 45000);
 }
 function stopChatPolling() { if (chatTimer) { clearInterval(chatTimer); chatTimer = null; } chatPollUid = null; }
 async function pollMsgs(uid) {
