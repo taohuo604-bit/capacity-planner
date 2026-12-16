@@ -2314,7 +2314,7 @@ function friendsView() {
   h += groupsCardHTML();
   const ids = Object.keys(S.friends || {});
   const anyTraining = ids.some(uid => S.friendPublic && S.friendPublic[uid] && S.friendPublic[uid].training);
-  let friendsCard = `<div class="card"><h3>好友（${ids.length}）</h3>`;
+  let friendsCard = `<div class="card"><h3>好友（${ids.length}）<button class="btn ghost small" style="float:right" onclick="refreshSocial(true)">刷新</button></h3><p class="muted" style="margin-bottom:6px">省点模式：好友状态和未读不再自动刷新，点刷新看最新。</p>`;
   if (anyTraining) friendsCard += `<p class="muted" style="margin-bottom:6px">有好友正在训练中，去围观一下 💪</p>`;
   if (!ids.length) friendsCard += `<p class="muted">还没有好友。</p>`;
   for (const uid of ids) {
@@ -2388,7 +2388,7 @@ function chatView(uid) {
   const f = S.friends[uid] || {};
   const cid = chatIdFor(S.user.uid, uid);
   const msgs = (S.chatMsgs && S.chatMsgs[cid]) || [];
-  return `<div class="card"><h3>和 ${esc(f.nickname || "好友")} 聊天</h3>
+  return `<div class="card"><h3>和 ${esc(f.nickname || "好友")} 聊天<button class="btn ghost small" style="float:right" onclick="pollMsgs('${uid}')">刷新消息</button></h3>
     <div id="chatMsgs">${(S.chatHasMore && S.chatHasMore[cid]) ? `<div style="text-align:center;margin-bottom:6px"><button class="btn ghost small" onclick="loadEarlierMsgs('${uid}')">加载更早的消息</button></div>` : ""}${msgs.map(m => `<div class="msg ${m.from === S.user.uid ? "me" : "them"}">${esc(m.text)}<span class="tm">${fmtTime(m.ts)}</span></div>`).join("") || '<p class="muted">还没有消息，打个招呼吧。</p>'}</div>
     <div class="chat-input-row"><input type="text" id="chatInput" placeholder="输入消息" onkeydown="if(event.key==='Enter')sendChat('${uid}')"><button class="btn" onclick="sendChat('${uid}')">发送</button></div><div style="margin-top:10px;text-align:right"><button class="btn danger small" onclick="removeFriend('${uid}')">删除好友</button></div></div>`;
 }
@@ -2474,7 +2474,7 @@ async function doCreateGroup() {
     const r = await api("createGroup", { name, memberUids: uids });
     if (!r.ok) { alert(r.err || "建群失败，再试一次"); return; }
     S.creatingGroup = false;
-    await refreshSocial();
+    await refreshSocial(true);
     if (r.group && r.group.gid) openGroupChat(r.group.gid); else render();
   } catch (e) { alert("网络不通，检查一下网络再试"); }
 }
@@ -2511,7 +2511,7 @@ async function removeMemberFlow(gid, muid) {
   try {
     const r = await api("removeGroupMember", { gid, uid: muid });
     if (!r.ok) { alert(r.err || "没移除成，再试一次"); return; }
-    refreshSocial();
+    refreshSocial(true);
   } catch (e) { alert(netErrText(e)); }
 }
 async function transferOwnerFlow(gid, muid) {
@@ -2519,7 +2519,7 @@ async function transferOwnerFlow(gid, muid) {
   try {
     const r = await api("transferGroupOwner", { gid, uid: muid });
     if (!r.ok) { alert(r.err || "没转让成，再试一次"); return; }
-    refreshSocial();
+    refreshSocial(true);
   } catch (e) { alert(netErrText(e)); }
 }
 async function doRenameGroup(gid) {
@@ -2530,7 +2530,7 @@ async function doRenameGroup(gid) {
     const r = await api("renameGroup", { gid, name });
     if (!r.ok) { alert(r.err || "没改成，再试一次"); return; }
     S.groupRenaming = null;
-    refreshSocial();
+    refreshSocial(true);
   } catch (e) { alert(netErrText(e)); }
 }
 async function doAddGroupMembers(gid) {
@@ -2540,7 +2540,7 @@ async function doAddGroupMembers(gid) {
     const r = await api("addGroupMembers", { gid, uids });
     if (!r.ok) { alert(r.err || "没加上，再试一次"); return; }
     S.groupAdding = null; S.groupAddPick = {};
-    refreshSocial();
+    refreshSocial(true);
   } catch (e) { alert(netErrText(e)); }
 }
 function groupChatView(gid) {
@@ -2554,6 +2554,7 @@ function groupChatView(gid) {
     <div style="display:flex;gap:8px;margin-bottom:8px">
       ${isOwner ? `<button class="btn ghost small" onclick="toggleGroupRename('${gid}')">改群名</button>` : ""}
       <button class="btn ghost small" onclick="toggleGroupAdd('${gid}')">＋ 加人</button>
+      <button class="btn ghost small" onclick="pollGroupMsgs('${gid}')">刷新消息</button>
     </div>
     ${S.groupRenaming === gid ? `<div class="field"><label>新群名</label><input type="text" id="grpRenameInput" maxlength="20" value="${esc(g.name)}"></div><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn small" onclick="doRenameGroup('${gid}')">保存</button><button class="btn ghost small" onclick="toggleGroupRename(null)">取消</button></div>` : ""}
     ${S.groupAdding === gid ? groupAddHTML(g) : ""}
@@ -2590,13 +2591,13 @@ async function leaveGroupFlow(gid) {
     if (!r.ok) { alert(r.err || "操作失败，再试一次"); return; }
     S.groupWith = null; stopGroupPolling();
     delete S.groupMsgs[gid];
-    await refreshSocial();
+    await refreshSocial(true);
     render();
   } catch (e) { alert("网络不通，检查一下网络再试"); }
 }
 /* 群消息轮询：打开群后每 3 秒拉一次最新消息 */
 let groupTimer = null, groupPollGid = null, groupBusy = false;
-function startGroupPolling(gid) { stopGroupPolling(); groupPollGid = gid; pollGroupMsgs(gid); groupTimer = setInterval(() => { if (S.groupWith === gid && S.user && CB.token && !pageIdle()) pollGroupMsgs(gid); }, 45000); }
+function startGroupPolling(gid) { stopGroupPolling(); groupPollGid = gid; pollGroupMsgs(gid); /* 第五轮：群聊不再轮询，打开群聊/点刷新才拉新消息 */ }
 function stopGroupPolling() { if (groupTimer) { clearInterval(groupTimer); groupTimer = null; } groupPollGid = null; }
 async function pollGroupMsgs(gid) {
   if (groupBusy || !S.user || !CB.token) return;
@@ -2985,13 +2986,15 @@ async function cbInit() {
     CB.token = sess.token; CB.uid = sess.uid;
     // 本地优先：先用本机缓存进页面，不等云端，避免白屏；云端回来再合并
     if (localStorage.getItem(lsKeyFor(sess.uid))) await enterOffline({ uid: sess.uid, nickname: sess.name }, true);
-    if (S.user && SYNC.lastSyncAt && Date.now() - SYNC.lastSyncAt < 6 * 3600000) {
-      // 第四轮省点：本机数据6小时内刚同步过，启动不再全量拉云端（最烧点的一步）；
-      // 待同步的会补传，换设备的新数据最迟6小时后或手动「立即同步」时过来
+    if (S.user && SYNC.lastSyncAt && Date.now() - SYNC.lastSyncAt < 24 * 3600000) {
+      // 第五轮省点：本机数据24小时内刚同步过，启动不再全量拉云端；
+      // 待同步的会补传，换设备的新数据最迟24小时后或手动「立即同步」时过来。
+      // 真账：数据库按5分钟窗口计费，碰一次约14点，联网动作越集中越省
       SYNC.offline = false;
       for (const sec of DATA_SECTIONS) if (!SYNC.pending[sec]) sectionSentJson[sec] = JSON.stringify(sectionData(sec) === undefined ? null : sectionData(sec)); // 没待同步的分区视为已与云端一致，别整包回写
-      startSocialPolling(); renderAuthArea(); render();
-      if (pendingCount()) scheduleFlush(2000);
+      loadSocialCache(); renderAuthArea(); render();
+      if (pendingCount()) { flushSections(); refreshSocial(true); } // 待同步补传和好友刷新挤在同一个5分钟窗口里发
+      else refreshSocial(); // 好友数据30分钟内刷过就完全不联网
       return;
     }
     try {
@@ -3040,7 +3043,8 @@ async function enterApp(info, preloaded) {
   syncThemeFromSettings(); // 云端设置里存过主题就跟账号走
   await healProfile(data && data.profile);
   updatePublicProfile();
-  startSocialPolling();
+  loadSocialCache();
+  refreshSocial(true); // 刚全量拉过数据，这个5分钟窗口已经付过钱，好友数据顺手一起刷
   renderAuthArea(); render();
 }
 /* 把 getMyData 的结果套进 S，并记下各分区已同步的版本，免得入场就把云端数据原样回写一遍 */
@@ -3223,7 +3227,8 @@ function sectionData(sec) {
 }
 let persistTimer = null, syncRetryTimer = null;
 let tooBigAlerted = false;
-const SYNC_BATCH_MS = 120000; // 第四轮省点：个人数据2分钟批量同步一次（切后台/关页面会立即传），好友聊天仍即时
+/* 第五轮省点：个人数据不再定时传（定时器会独自占一个5分钟计费窗口，约14点）。
+   记录先存本机，切后台/关页面/手动立即同步/打开好友页时顺带一起传。 */
 function markPending() {
   if (!S.user) return;
   for (const sec of DATA_SECTIONS) {
@@ -3234,31 +3239,30 @@ function markPending() {
 }
 function persistUserData() {
   saveLocal(); // 先存本机，云端连不上也不丢
-  markPending();
-  if (!S.user || !CB.token) { scheduleSyncRetry(); return; }
-  scheduleFlush(SYNC_BATCH_MS);
+  markPending(); // 只记待同步，不联网；切后台/手动/下次联网动作时一起传
 }
 function scheduleFlush(ms) { clearTimeout(persistTimer); persistTimer = setTimeout(flushSections, ms); }
-function scheduleSyncRetry() {
-  if (syncRetryTimer) return;
-  syncRetryTimer = setInterval(async () => {
-    if (!S.user || !pendingCount() && !SYNC.offline) return;
-    if (!CB.token) { const sess = loadSession(); if (sess && sess.uid === S.user.uid) CB.token = sess.token; }
-    if (!CB.token) return;
-    if (!SYNC.offline) { flushSections(); return; } // 只是有待同步：只补传，不全量拉（全量拉最烧点）
-    try {
-      const r = await api("getMyData", {});
-      if (r.ok) { SYNC.offline = false; applyMyData(r); saveLocal(); render(); flushSections(); }
-    } catch (e) { SYNC.offline = true; }
-  }, 300000); // 第四轮省点：5分钟探一次云端恢复
+/* 第五轮省点：不再每5分钟探活（探一次占一个计费窗口）。
+   云端恢复后靠 online 事件、切回页面、手动立即同步来补传。 */
+async function retrySyncNow() {
+  if (!S.user || (!pendingCount() && !SYNC.offline)) return;
+  if (!CB.token) { const sess = loadSession(); if (sess && sess.uid === S.user.uid) CB.token = sess.token; }
+  if (!CB.token) return;
+  if (!SYNC.offline) { flushSections(); return; }
+  try {
+    const r = await api("getMyData", {});
+    if (r.ok) { SYNC.offline = false; applyMyData(r); saveLocal(); render(); flushSections(); }
+  } catch (e) { SYNC.offline = true; }
 }
-window.addEventListener("online", () => { if (S.user && pendingCount()) scheduleFlush(1000); });
+function scheduleSyncRetry() { /* 兼容旧调用点：只登记，不起定时器 */ }
+window.addEventListener("online", () => { retrySyncNow(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.user && pendingCount() && CB.token) flushSections(); }); // 切后台前尽力传一次
+window.addEventListener("pagehide", () => { if (S.user && pendingCount() && CB.token) flushSections(); });
 let lastDraftFlushAt = 0;
 async function flushSections() {
   if (!S.user || !CB.token) return;
   for (const sec of DATA_SECTIONS) {
-    if (sec === "workoutDraft" && S.workoutDraft && Date.now() - lastDraftFlushAt < 300000) continue; // 第四轮：训练草稿本机已存，云端5分钟传一次足够换设备续练
+    /* 第五轮：训练草稿只随切后台/手动同步一起传，不单独占计费窗口 */
     if (sec === "mealPhotos" && !mealPhotosLoaded) continue; // 照片还没从云端拉回来，先别回写
     const data = sectionData(sec);
     const json = JSON.stringify(data === undefined ? null : data);
@@ -3330,17 +3334,14 @@ function setPresence(on) {
   presenceOn = show;
   if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
   if (show) {
+    // 第五轮省点：只报开始，不再每4分钟心跳（心跳会让整场训练每个5分钟窗口都计费，约14点/窗）。
+    // 服务端3小时没等到结束才判下线，正常练完会主动报结束。
     api("setProfile", { patch: { training: true, since: Date.now(), privacy: myPrivacy() } }).catch(() => {});
-    presenceTimer = setInterval(() => {
-      if (presenceOn && S.user && CB.token && !document.hidden) api("setProfile", { patch: { training: true, since: Date.now() } }).catch(() => {});
-    }, 240000); // 第四轮省点：服务端10分钟没心跳才算下线，4分钟一次足够
   } else {
     api("setProfile", { patch: { training: false, since: 0 } }).catch(() => {});
   }
 }
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && presenceOn && S.user && CB.token) api("setProfile", { patch: { training: true, since: Date.now() } }).catch(() => {});
-});
+/* 第五轮：切回页面不再补发心跳（省计费窗口），正在练状态靠开始/结束两个事件 */
 window.addEventListener("pagehide", () => {
   if (presenceOn && CB.token) {
     try {
@@ -3411,13 +3412,7 @@ let lastActivityAt = Date.now();
 const IDLE_MS = 45000; // 45秒没操作就停轮询（第四轮省点）
 function pageIdle() { return document.hidden || Date.now() - lastActivityAt > IDLE_MS; }
 function noteActivity() {
-  const wasIdle = Date.now() - lastActivityAt > IDLE_MS;
-  lastActivityAt = Date.now();
-  if (wasIdle && S.user && CB.token && !document.hidden) {
-    refreshSocial(true); // 空闲后第一次操作：立刻刷红点/好友状态
-    if (S.chatWith) pollMsgs(S.chatWith);
-    if (S.groupWith) pollGroupMsgs(S.groupWith);
-  }
+  lastActivityAt = Date.now(); // 第五轮：操作页面不再自动联网刷新，红点靠打开好友页/手动刷新
 }
 for (const ev of ["pointerdown", "touchstart", "keydown", "wheel"]) {
   document.addEventListener(ev, noteActivity, { passive: true });
@@ -3434,23 +3429,32 @@ document.addEventListener("visibilitychange", () => {
 /* 好友数据轮询：好友页 60 秒一次、其他页面 180 秒一次（第三轮省点，红点最多晚约3分钟，
    用户同意以延迟换省点）；页面不可见或 1 分半没操作就跳过，
    进好友页、空闲后第一次操作都会立即拉一次 */
-let socialTimer = null, socialBusy = false, lastSocialAt = 0;
-function startSocialPolling() {
-  stopSocialPolling();
-  lastActivityAt = Date.now();
-  refreshSocial(true);
-  const loop = () => {
-    socialTimer = setTimeout(() => {
-      if (S.user && CB.token && !pageIdle() && S.tab === "friends") refreshSocial();
-      loop();
-    }, 240000); // 第四轮省点：只在好友页每4分钟刷一次，其他页不轮询，进好友页/回前台才刷
-  };
-  loop();
+let socialBusy = false, lastSocialAt = 0;
+function startSocialPolling() { /* 第五轮：不再轮询，好友数据打开页面/手动刷新时才拉 */ }
+function stopSocialPolling() {}
+function socialCacheKey() { return "capPlannerSocial_" + (S.user ? S.user.uid : ""); }
+function loadSocialCache() {
+  try {
+    const j = JSON.parse(localStorage.getItem(socialCacheKey()) || "null");
+    if (!j || !j.at) return;
+    lastSocialAt = j.at;
+    S.friendPublic = j.friendPublic || {}; S.friendsRev = j.friendsRev || {};
+    S.socialChats = j.socialChats || {}; S.groups = j.groups || [];
+    S.groupChats = j.groupChats || {}; S.likesRecv = j.likesRecv || {};
+    mergeFriends();
+  } catch (e) {}
 }
-function stopSocialPolling() { if (socialTimer) { clearTimeout(socialTimer); socialTimer = null; } }
+function saveSocialCache() {
+  try {
+    localStorage.setItem(socialCacheKey(), JSON.stringify({
+      at: lastSocialAt, friendPublic: S.friendPublic, friendsRev: S.friendsRev,
+      socialChats: S.socialChats, groups: S.groups, groupChats: S.groupChats, likesRecv: S.likesRecv
+    }));
+  } catch (e) {}
+}
 async function refreshSocial(force) {
   if (!S.user || !CB.token || socialBusy) return;
-  if (Date.now() - lastSocialAt < 120000) return; // 第四轮省点：2分钟内刚刷过就不重复拉（进好友页/空闲恢复也一样）
+  if (!force && Date.now() - lastSocialAt < 1800000) return; // 第五轮：30分钟内刷过就不重复拉，手动刷新按钮走 force
   socialBusy = true;
   lastSocialAt = Date.now();
   try {
@@ -3471,9 +3475,10 @@ async function refreshSocial(force) {
     S.groupChats = r.groupChats || {};
     S.likesRecv = r.likes || {};
     mergeFriends();
+    saveSocialCache();
     refreshChatDot();
     if (S.tab === "friends") render();
-  } catch (e) { /* 网络抖动忽略，下一轮再拉 */ }
+  } catch (e) { /* 网络抖动忽略，下次打开好友页再拉 */ }
   finally { socialBusy = false; }
 }
 /* 聊天轮询：打开某个会话后每 3 秒增量拉一次（按最后一条的时间戳续拉），页面不可见时跳过 */
@@ -3482,7 +3487,7 @@ function startChatPolling(uid) {
   stopChatPolling();
   chatPollUid = uid;
   pollMsgs(uid);
-  chatTimer = setInterval(() => { if (S.chatWith === uid && S.user && CB.token && !pageIdle()) pollMsgs(uid); }, 45000);
+  /* 第五轮：聊天不再轮询，打开会话/点刷新才拉新消息 */
 }
 function stopChatPolling() { if (chatTimer) { clearInterval(chatTimer); chatTimer = null; } chatPollUid = null; }
 async function pollMsgs(uid) {
@@ -3556,7 +3561,7 @@ function syncThemeFromSettings() { // 数据加载后：账号里存过主题就
 function goTab(t) {
   if (t === "__q") { Q = S.profile ? { ...S.profile } : null; S.showQ = true; render(); window.scrollTo(0, 0); return; }
   S.tab = t; REC = null; S.showQ = false; S.showSettings = false; // 点其他标签要能离开问卷，不点保存也能走
-  if (t === "friends") refreshSocial(true); // 进好友页立即刷新一次
+  if (t === "friends") { if (pendingCount()) flushSections(); refreshSocial(); } // 进好友页刷新（30分钟门控），待同步顺带同窗口传
   if (t === "diet") loadMealPhotos(); // 餐食照片懒加载，进饮食页才拉
   render(); window.scrollTo(0, 0);
 }
